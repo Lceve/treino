@@ -531,7 +531,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
    <input type="date" id="devdate"><div class="row" style="margin-top:8px"><button class="gh" id="devdateok">Aplicar</button><button class="gh" id="devdatex">Voltar ao real</button></div>
    <div class="row" style="margin-top:12px">
     <button class="gh" id="devfake">+ Treino falso de hoje</button><button class="gh" id="devfakex">Apagar treinos falsos</button>
-    <button class="gh" id="devboss">Popup chefão</button><button class="gh" id="devmonth">Popup mensal</button><button class="gh" id="devmega">Popup Titã</button>
+    <button class="gh" id="devboss">Popup chefão</button><button class="gh" id="devmonth">Popup mensal</button><button class="gh" id="devmega">Popup Ômega</button>
     <button class="gh" id="devmap">Abrir mapa</button><button class="gh" id="devceleb">Comemoração</button><button class="gh" id="devdung">Masmorra</button>
     <button class="gh" id="devoff">Sair do modo dev</button>
    </div>
@@ -1327,8 +1327,8 @@ function rangeVol(a,b,H){const bw=bwNow();let v=0,raw=0,crit=0,rec=0;H=H||allHit
   for(const h of H){const d=pd(h.date);if(d>=a&&d<b){v+=h.dmg;raw+=h.base;if(h.type==='crit')crit++;if(h.type==='rec')rec++}}
   for(let d=new Date(a);d<b;d=addD(d,1)){const dd=daysDoc[ymd(d)]||{};for(const k of['corpo','pen']){const c=dd[k]||{};const x=((c.flex||0)+(c.agach||0)+(c.abd||0))*bw*.5+(c.run||0)*200;v+=x;raw+=x}const dg=dungDmg(dd);v+=dg;raw+=dg}
   return{v:Math.round(v*(1+.05*skl('golpe'))),raw:Math.round(raw),crit,rec}}
-const REGIONS=[['Vale do Despertar','Sentinela do Despertar','#b9a3ff'],['Pântano da Preguiça','Rainha do Pântano','#5fd38f'],['Floresta dos Sussurros','Ent Ancião','#7bd389'],['Desfiladeiro do Vento','Grifo da Tempestade','#8fd3ff'],['Ruínas de Ferro','Colosso Enferrujado','#c98b5a'],['Deserto Rubro','Escorpião Rei','#ff9f43'],['Picos Gelados','Yeti do Abismo','#cfe8ff'],['Mar de Névoa','Leviatã','#4fc3f7'],['Catacumbas','Necromante','#a78bfa'],['Vulcão Negro','Senhor do Magma','#ff5a36'],['Céu Partido','Arcanjo Caído','#ffe08a'],['Fortaleza das Sombras','General Sombrio','#9895a6'],['Trono do Fim','Guardião do Trono','#ff2d55']];
-const MEGA={name:'Titã Eterno',place:'Cidadela do Titã',hp:1000000,end:'2027-12-31',color:'#ff2d55'};
+const REGIONS=[['Vale do Despertar','Arauto do Impacto','#ff7a3d'],['Pântano da Preguiça','Hidra Abissal','#3fd6c6'],['Floresta dos Sussurros','Colmeia Devoradora','#9be15d'],['Desfiladeiro do Vento','Ciclope da Tempestade','#8fd3ff'],['Ruínas de Ferro','Colosso de Obsidiana','#ff5a36'],['Deserto Rubro','Verme do Núcleo','#ffb86b'],['Picos Gelados','Wendigo Glacial','#cfe8ff'],['Mar de Névoa','Leviatã Celeste','#7aa2ff'],['Catacumbas','Rainha Praga','#c3e88d'],['Vulcão Negro','Fênix Solar','#ffd24a'],['Céu Partido','Arcanjo do Eclipse','#e6ddff'],['Fortaleza das Sombras','Imperador do Vazio','#a78bfa'],['Trono do Fim','Arauto de Ômega','#ff2d55']];
+const MEGA={name:'Ômega, o Devorador de Mundos',place:'Fim do Mundo',hp:1000000,end:'2027-12-31',color:'#ff2d55'};
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function months(){const st=pd(heroCfg().start),now=new Date(),bs=bosses(),H=allHits(),out=[];let y=st.getFullYear(),m=st.getMonth();
   for(let i=0;i<REGIONS.length;i++){const first=new Date(y,m,1),ms=i===0?st:first,me=new Date(y,m+1,1),wk=(me-ms)/6048e5;
@@ -1375,7 +1375,7 @@ function achievements(){
    ['Pernas de pilão I','Agachamento com 60 kg',maxKg(/agachamento livre/)>=60],['Pernas de pilão II','Agachamento com 100 kg',maxKg(/agachamento livre/)>=100],
    ['Costas largas','Barra fixa com 10 reps numa série',doneW().some(w=>(w.ex||[]).some(e=>/barra fixa/.test(norm(e.n))&&e.sets.some(s=>s.done&&num(s.r)>=10)))],
    ['Centurião','100 flexões num dia',flexDay>=100],['Constante','7 dias de ofensiva',of.best>=7],['Inabalável','30 dias de ofensiva',of.best>=30],['Lenda','100 dias de ofensiva',of.best>=100],
-   ['Caçador','1º chefão derrotado',bs>=1],['Exterminador','5 chefões derrotados',bs>=5],['Proteína em dia','Bateu a proteína em 10 dias',protDays>=10],['Hidratado','Bateu a água em 10 dias',aguaDays>=10],['Senhor das Terras','1º chefão mensal derrotado',MD>=1],['Conquistador','6 chefões mensais',MD>=6],['Matador de Titã','Derrotou o Titã Eterno',MG]];
+   ['Caçador','1º chefão derrotado',bs>=1],['Exterminador','5 chefões derrotados',bs>=5],['Proteína em dia','Bateu a proteína em 10 dias',protDays>=10],['Hidratado','Bateu a água em 10 dias',aguaDays>=10],['Senhor das Terras','1º chefão mensal derrotado',MD>=1],['Conquistador','6 chefões mensais',MD>=6],['Salvador do Planeta','Derrotou Ômega',MG]];
   return A.map(([n,d,ok])=>({n,d,ok}));
 }
 function renderWeekM(){const L=weekMissions(monday(new Date())),ok=L.filter(m=>m.cur>=m.goal).length;$('wmcount').textContent=`${ok}/${L.length}`;
@@ -1457,11 +1457,11 @@ function openMonth(x){if(!x.started){toast(`${x.region}: região bloqueada até 
   const d=Math.max(0,Math.ceil((x.me-new Date())/864e5));
   showBossPop({name:x.name,sub:(x.dead?'DERROTADO · ':x.ended?'ESCAPOU · ':'SENHOR DA REGIÃO · ')+x.region.toUpperCase(),hp:x.hp,dmg:x.dmg,dead:x.dead,color:x.color,img:`img/mes-${x.i}.jpg`,
     stats:[[x.ended?'—':d,'dias no mês'],[nf(x.dmg),'dano no mês'],[x.crit,'críticos']],
-    txt:x.dead?'Região conquistada! +1.000 XP, +150 moedas e 1 selo do Titã quebrado.':x.ended?'O mês acabou e ele escapou. O selo dele continua inteiro.':'Todo treino do mês tira vida dele. Derrote e ganhe +1.000 XP, +150 moedas e quebre 1 selo do Titã Eterno.'})}
+    txt:x.dead?'Região conquistada! +1.000 XP, +150 moedas e 1 selo de Ômega quebrado.':x.ended?'O mês acabou e ele escapou. O selo dele continua inteiro.':'Todo treino do mês tira vida dele. Derrote e ganhe +1.000 XP, +150 moedas e quebre 1 selo de Ômega.'})}
 function openMega(){const g=mega();
   showBossPop({name:g.name,sub:g.dead?'MEGA CHEFÃO DERROTADO':'MEGA CHEFÃO · '+g.place.toUpperCase(),hp:g.hp,dmg:g.dmg,dead:g.dead,color:g.color,img:'img/titan.jpg',
     stats:[[g.dead?'—':g.days,'dias até o fim'],[nf(g.dmg),'dano no ano'],[`${g.seals}/${REGIONS.length}`,'selos quebrados']],
-    txt:g.dead?'O Titã caiu. Você é lenda. +5.000 XP e +1.000 moedas.':`Todo treino do ano fere o Titã. Cada chefão mensal derrotado quebra um selo e aumenta seu dano nele em 10% (agora: +${g.seals*10}%).`})}
+    txt:g.dead?'Ômega caiu. Você salvou o planeta. +5.000 XP e +1.000 moedas.':`Todo treino do ano fere Ômega. Cada chefão mensal derrotado quebra um selo e aumenta seu dano nele em 10% (agora: +${g.seals*10}%).`})}
 function renderTerra(){try{const M=months(),x=M.find(m=>m.cur)||M.filter(m=>m.started).pop();if(!x)return;$('terraname').textContent=x.region;
   $('terrameta').textContent=x.dead?`${x.name} derrotado ✓`:`${x.name} · vida ${nf(Math.max(0,x.hp-x.dmg))} / ${nf(x.hp)}`;$('terrahp').style.width=`${x.dead?0:Math.max(0,x.hp-x.dmg)/x.hp*100}%`}catch(e){}}
 function openMap(){const M=months(),g=mega(M);
@@ -1509,7 +1509,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.14-22';
+const APPV='2026.12.14-23';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
