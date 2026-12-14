@@ -65,6 +65,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .cups{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.cups i{width:16px;height:22px;border-radius:3px 3px 6px 6px;border:2px solid var(--c)}.cups i.on{background:var(--c)}
 .wat .row button{width:48px;padding:0;font-size:22px}
 .habs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sleep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:16px}.sleep input{font-weight:700;text-align:center}.sleep b{font:800 24px Archivo,sans-serif;min-width:64px;text-align:right;padding-bottom:6px}
 .hab{background:transparent;color:inherit;border:1.5px solid var(--line);font-weight:600}
 .hab[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .hab.auto{pointer-events:none}
@@ -95,6 +96,12 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
   <div class="wat">
    <div><b>Água</b> <span class="mut" id="watt"></span><div class="cups" id="cups"></div></div>
    <div class="row"><button class="gh" id="wminus" aria-label="Menos um copo">−</button><button id="wplus" aria-label="Mais um copo">+</button></div>
+  </div>
+  <div style="margin-top:18px"><b>Sono</b> <span class="mut" id="snote">da noite pra hoje</span></div>
+  <div class="sleep" style="margin-top:6px">
+   <div><label for="sa">Dormi às</label><input id="sa" type="time"></div>
+   <div><label for="sb">Acordei às</label><input id="sb" type="time"></div>
+   <b id="sdur">–</b>
   </div>
   <div class="habs" id="habs"></div>
  </div></div>
@@ -380,6 +387,8 @@ const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const topRep=r=>{const m=String(r).match(/(\d+)\D*$/);return m?+m[1]:0};
 const e1rm=(kg,r)=>kg*(1+r/30);
 function dayLabel(d){if(d===today())return'Hoje';if(d===ymd(addD(new Date(),-1)))return'Ontem';const x=pd(d);return `${DOW[x.getDay()]}, ${x.getDate()}/${x.getMonth()+1}`}
+const sleepMin=s=>{if(!s||!s.a||!s.b)return 0;const[a1,a2]=s.a.split(':').map(Number),[b1,b2]=s.b.split(':').map(Number);return((b1*60+b2)-(a1*60+a2)+1440)%1440};
+const hm=m=>`${Math.floor(m/60)}h${String(Math.round(m%60)).padStart(2,'0')}`;
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 
 /* ---------------- estado ---------------- */
@@ -438,8 +447,11 @@ function renderHoje(){
   const dd=daysDoc[day]||{},cups=dd.water||0,goal=Math.round(g.water/250);
   $('watt').textContent=`${nf(cups*250)} de ${nf(g.water)} ml`;
   $('cups').innerHTML=Array.from({length:Math.max(goal,cups)},(_,i)=>`<i class="${i<cups?'on':''}"></i>`).join('');
+  const sl=dd.sleep||{};for(const id of['sa','sb'])if(document.activeElement!==$(id))$(id).value=sl[id==='sa'?'a':'b']||'';
+  const sm=sleepMin(sl);$('sdur').textContent=sm?hm(sm):'–';$('sdur').style.color=sm?(sm>=420?'var(--ok)':'var(--tom)'):'';
+  $('snote').textContent=sm?(sm>=420?'boa noite de sono':'abaixo de 7h, o ideal pra crescer é 7–9h'):'da noite pra '+(day===today()?'hoje':'esse dia');
   const trained=works.some(w=>w.done&&w.date===day),hab=dd.hab||{};
-  $('habs').innerHTML=[['creatina','Creatina'],['sono','Dormi 7h+']].map(([k,n])=>`<button class="hab" data-hab="${k}" aria-pressed="${!!hab[k]}">${n}</button>`).join('')+
+  $('habs').innerHTML=[['creatina','Creatina']].map(([k,n])=>`<button class="hab" data-hab="${k}" aria-pressed="${!!hab[k]}">${n}</button>`).join('')+
     `<button class="hab auto" aria-pressed="${e.p>=g.p}">Proteína ${e.p>=g.p?'batida':nf(e.p)+'/'+nf(g.p)+' g'}</button><button class="hab auto" aria-pressed="${trained}">${trained?'Treinou':'Sem treino'}</button>`;
   // lista
   $('daytitle').textContent=day===today()?'Comido hoje':'Comido em '+dayLabel(day).toLowerCase();
@@ -521,6 +533,8 @@ function renderProg(){
   const avg=weeks.slice(-4).reduce((a,w)=>a+w.n,0)/4;
   $('pstat').innerHTML=l?`<div><b>${nf(l.kg,2)} kg</b><span class="mut">peso atual</span></div>${b.length>1?`<div><b>${l.kg-ago.kg>=0?'+':''}${nf(l.kg-ago.kg,2)}</b><span class="mut">kg desde ${dayLabel(ago.date).toLowerCase()}</span></div>`:''}<div><b>${nf(avg,1)}</b><span class="mut">treinos/semana (4 sem)</span></div>`
     :`<div><b>–</b><span class="mut">registre sua primeira pesagem abaixo</span></div><div><b>${nf(avg,1)}</b><span class="mut">treinos/semana</span></div>`;
+  const sls=[];for(let i=0;i<7;i++){const m=sleepMin((daysDoc[ymd(addD(new Date(),-i))]||{}).sleep);if(m)sls.push(m)}
+  if(sls.length)$('pstat').insertAdjacentHTML('beforeend',`<div><b>${hm(sls.reduce((a,b)=>a+b,0)/sls.length)}</b><span class="mut">sono médio (7 dias)</span></div>`);
   drawChart(b);
   $('blist').innerHTML=b.slice(-8).reverse().map((x,i,a)=>{const pv=a[i+1],d=pv?x.kg-pv.kg:null,ex=[x.bf&&`${nf(x.bf,1)}% gord.`,x.mm&&`${nf(x.mm,1)} kg músc.`,x.arm&&`braço ${nf(x.arm,1)}`,x.chest&&`peito ${nf(x.chest,1)}`,x.waist&&`cintura ${nf(x.waist,1)}`,x.thigh&&`coxa ${nf(x.thigh,1)}`].filter(Boolean).join(' · ');
     return `<div class="it"><div><b>${nf(x.kg,2)} kg</b><span class="mut">${dayLabel(x.date)}${ex?' · '+esc(ex):''}</span></div><div class="k">${d===null?'':(d>=0?'+':'')+nf(d,2)}</div><button data-del="body:${esc(x.id)}" aria-label="Remover pesagem">×</button></div>`}).join('');
@@ -553,7 +567,7 @@ function renderMais(){
 }
 function summary(){
   const g=G(),L=[`Resumo de ${dayLabel(ymd(addD(new Date(),-6))).toLowerCase()} a hoje`,`Metas: ${g.kcal} kcal, ${g.p} g proteína, ${g.f} g gordura`,'','ALIMENTAÇÃO'];
-  for(let i=6;i>=0;i--){const d=ymd(addD(new Date(),-i)),s=sum(foodsOn(d)),w=(daysDoc[d]||{}).water||0;L.push(`${dayLabel(d)}: ${s.kcal?nf(s.kcal)+' kcal, '+nf(s.p)+' g P':'sem registro'}${w?' · água '+nf(w*250)+' ml':''}`)}
+  for(let i=6;i>=0;i--){const d=ymd(addD(new Date(),-i)),s=sum(foodsOn(d)),w=(daysDoc[d]||{}).water||0;const sm=sleepMin((daysDoc[d]||{}).sleep);L.push(`${dayLabel(d)}: ${s.kcal?nf(s.kcal)+' kcal, '+nf(s.p)+' g P':'sem registro'}${w?' · água '+nf(w*250)+' ml':''}${sm?' · sono '+hm(sm):''}`)}
   L.push('','PESO');const b=[...body].sort((a,b)=>a.date<b.date?-1:1).slice(-5);
   L.push(...(b.length?b.map(x=>`${dayLabel(x.date)}: ${nf(x.kg,2)} kg${x.bf?' · '+nf(x.bf,1)+'% gord.':''}`):['sem pesagens']));
   L.push('','TREINOS');const ws=doneW().filter(w=>pd(w.date)>=addD(new Date(),-7));
@@ -574,6 +588,7 @@ let dayT=null;
 function saveDay(d){clearTimeout(dayT);dayT=setTimeout(async()=>{await put('days',d,{...daysDoc[d],date:d});dayT=null},600)}
 function bumpWater(n){const d=day,o={...(daysDoc[d]||{})};o.water=Math.max(0,(o.water||0)+n);daysDoc[d]=o;renderHoje();saveDay(d)}
 $('wplus').onclick=()=>bumpWater(1);$('wminus').onclick=()=>bumpWater(-1);
+for(const id of['sa','sb'])$(id).addEventListener('change',()=>{const d=day,o={...(daysDoc[d]||{})};o.sleep={a:$('sa').value,b:$('sb').value};daysDoc[d]=o;renderHoje();saveDay(d)});
 $('habs').onclick=e=>{const b=e.target.closest('[data-hab]');if(!b)return;const d=day,o={...(daysDoc[d]||{})};o.hab={...(o.hab||{}),[b.dataset.hab]:!(o.hab||{})[b.dataset.hab]};daysDoc[d]=o;renderHoje();saveDay(d)};
 // refeição e abas de adicionar
 $('meals').onclick=e=>{const b=e.target.closest('[data-meal]');if(b){meal=b.dataset.meal;renderMeals()}};
