@@ -89,6 +89,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
     <div><h1 id="left">Faltam 3.000 kcal</h1><div class="mac" id="mac"></div></div>
    </div>
    <div class="tip" id="tip">Carregando…</div>
+   <button class="bossbar" id="bossbar" hidden></button>
    <div id="ofhoje"></div>
    <button class="qchip" id="qchip"></button>
   </div>
@@ -186,6 +187,26 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .od.ok i,.od.rep i,.od.rest i{background:#fff1dc}.od.debt i{background:color-mix(in srgb,var(--tom) 18%,transparent)}.od.frz i{background:#dff3ff;color:#1f6fd1}.od.x i{color:var(--tom)}.od.fut i{background:transparent;border:1.5px dashed var(--line)}
 .ofm{margin:10px 0 0;font-weight:600;font-size:15px}.of.risk .ofm{color:var(--tom)}
 .ofs{margin:4px 0 0;font-size:13px;color:var(--mut)}.ofs span{font-size:12px}
+.bossbar{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;margin-top:12px;padding:8px 12px 8px 8px;text-align:left;background:#1a0008;color:var(--ink);border:1.5px solid var(--tom);border-radius:14px;animation:bglow 1.6s ease-in-out infinite alternate}
+.bossbar.dead{animation:none;border-color:var(--line);background:var(--card)}
+.bossbar .ba{width:56px;height:56px;border-radius:10px;overflow:hidden;background:#000}.bossbar .ba img,.bossbar .ba svg{width:100%;height:100%;object-fit:cover;display:block}
+.bossbar small{display:block;color:var(--tom);font-weight:800;font-size:12px;letter-spacing:.06em}.bossbar.dead small{color:var(--mut)}.bossbar b{display:block;font-size:16px}.bossbar .bh{display:block;height:6px;border-radius:4px;background:#2a1018;margin-top:6px;overflow:hidden}.bossbar .bh i{display:block;height:100%;background:var(--tom)}
+@keyframes bglow{from{box-shadow:0 0 0 rgba(255,45,85,0)}to{box-shadow:0 0 22px rgba(255,45,85,.55)}}
+#bossov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(120,0,20,.55),rgba(0,0,0,.94) 70%);animation:bovin .35s ease-out}
+#bossov[hidden]{display:none!important}
+@keyframes bovin{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+.bovc{width:min(420px,100%);text-align:center;color:#fff}
+.bovwarn{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--tom);font-weight:800;font-size:13px;letter-spacing:.08em;animation:bwarn .8s steps(2) infinite}
+@keyframes bwarn{50%{opacity:.55}}
+.bovart{margin:16px auto 12px;width:100%;aspect-ratio:5/4;border-radius:16px;overflow:hidden;border:2px solid var(--tom);box-shadow:0 0 40px rgba(255,45,85,.6);animation:bshake 2.4s ease-in-out infinite}
+.bovart img,.bovart svg{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes bshake{0%,86%,100%{transform:none}88%{transform:translateX(-5px) rotate(-1deg)}92%{transform:translateX(5px) rotate(1deg)}96%{transform:translateX(-3px)}}
+#bovname{display:block;font:800 28px/1.1 Archivo,sans-serif}
+.bovhp{height:14px;border-radius:8px;background:#2a1018;margin:12px 0 6px;overflow:hidden;border:1px solid #5a1a2a}.bovhp i{display:block;height:100%;background:var(--tom)}
+#bovhpt{margin:0;font-weight:700}.bovtxt{margin:8px 0 16px;color:#d8c9d0;font-size:15px}
+#bovgo{background:var(--tom)!important;color:#fff!important;border:0}
+.bovbt{display:grid;gap:8px}.bovbt button{min-height:48px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.bossbar,.bovart,.bovwarn,#bossov{animation:none}}
 #celeb{position:fixed;inset:0;background:rgba(10,8,4,.82);z-index:20;display:grid;place-items:center;text-align:center;color:#fff}
 #celeb b{display:block;font:800 72px/1 Archivo,sans-serif;color:#ff9600}#celeb p{margin:6px 0;font-size:20px;font-weight:700}#celeb .mut{color:#ffd9a8;font-size:15px}
 #celeb svg{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
@@ -440,6 +461,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 </nav>
 <div id="hitfx"></div>
 <div id="celeb" hidden></div>
+<div id="bossov" hidden role="dialog" aria-modal="true" aria-labelledby="bovname"><div class="bovc"><div class="bovwarn">⚠ PERIGO · CHEFÃO DA SEMANA</div><div class="bovart" id="bovart"></div><b id="bovname"></b><div class="bovhp"><i id="bovhp"></i></div><p id="bovhpt"></p><p class="bovtxt" id="bovtxt"></p><div class="bovbt"><button class="hot" id="bovgo">Lutar agora</button><button class="gh" id="bovx">Depois</button></div></div></div>
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo">Desfazer</button></div>
 
 <style id="oled">
@@ -1178,7 +1200,22 @@ function pushState(){clearTimeout(stT);stT=setTimeout(async()=>{try{mmemo={};
     streak:o.streak,sched:names,corpoDow:3};
   const c=await caches.open('treino-state');await c.put('state.json',new Response(JSON.stringify(st),{headers:{'Content-Type':'application/json'}}));
 }catch(e){}},800)}
-function renderAll(){renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
+function curBoss(){try{const bs=bosses();return bs[bs.length-1]||null}catch(e){return null}}
+function bossImg(el,cb){el.innerHTML=bossSvg(cb.b[1],cb.dead);const src=`img/boss-${cb.i%BOSSES.length+1}.jpg`;if(IMGMISS.has(src))return;const im=new Image();im.alt=cb.b[0];im.onload=()=>{el.innerHTML='';el.append(im)};im.onerror=()=>IMGMISS.add(src);im.src=src}
+function renderBossBar(){const cb=curBoss(),el=$('bossbar');if(!cb){el.hidden=true;return}el.hidden=false;const left=Math.max(0,cb.hp-cb.dmg);
+  el.className='bossbar'+(cb.dead?' dead':'');el.innerHTML=`<span class="ba"></span><span><small>${cb.dead?'CHEFÃO DERROTADO':'⚠ CHEFÃO DA SEMANA'}</small><b>${esc(cb.b[0])}</b><span class="bh"><i style="width:${left/cb.hp*100}%"></i></span></span>`;
+  el.setAttribute('aria-label',`${cb.b[0]}, vida ${nf(left)} de ${nf(cb.hp)}`);bossImg(el.querySelector('.ba'),cb)}
+function openBoss(){const cb=curBoss();if(!cb)return;const left=Math.max(0,cb.hp-cb.dmg),dow=(new Date().getDay()+6)%7,dias=7-dow;
+  bossImg($('bovart'),cb);$('bovname').textContent=cb.b[0]+(cb.deload?' (semana leve)':'');$('bovhp').style.width=`${left/cb.hp*100}%`;
+  $('bovhpt').textContent=cb.dead?'Derrotado! +50 moedas':`Vida: ${nf(left)} / ${nf(cb.hp)}`;
+  $('bovtxt').textContent=cb.dead?'Você venceu o chefão desta semana. Na segunda chega um mais forte.':cb.dmg>0?`Você já tirou ${nf(cb.dmg)}. Faltam ${dias} ${dias===1?'dia':'dias'} pra derrubar ele. Cada kg × rep é dano; passar do topo das reps é CRÍTICO ×2.`:`Ele chegou e ainda não levou nenhum golpe. Você tem ${dias} ${dias===1?'dia':'dias'}. Cada kg × rep do treino é dano.`;
+  $('bovgo').textContent=cb.dead?'Fechar':'Lutar agora';$('bovx').hidden=cb.dead;$('bossov').hidden=false;$('bovgo').focus()}
+$('bossbar').onclick=openBoss;$('bovx').onclick=()=>$('bossov').hidden=true;
+$('bovgo').onclick=()=>{$('bossov').hidden=true;if(!curBoss()?.dead)showTab('treino')};
+$('bossov').onclick=e=>{if(e.target.id==='bossov')$('bossov').hidden=true};
+setTimeout(()=>{$('bossart').style.cursor='pointer';$('bossart').onclick=openBoss},0);
+function bossAuto(){const cb=curBoss();if(!cb||cb.dead)return;const k=LK+'-bossday',t=today();try{if(localStorage.getItem(k)===t)return;localStorage.setItem(k,t)}catch(e){}setTimeout(openBoss,700)}
+function renderAll(){try{renderBossBar()}catch(e){}renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
 
 /* ================= EVENTOS ================= */
 function showTab(t){document.body.style.background=t==='heroi'?'#0b1630':'';document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));scrollTo(0,0);if(t==='prog')renderProg();if(t==='mais')renderMais();if(t==='heroi'){renderHeroi();renderExtras()}}
@@ -1317,7 +1354,7 @@ $('exp').onclick=()=>{const b=new Blob([JSON.stringify({app:'treino',v:1,em:new 
 $('imp').onchange=async()=>{const f=$('imp').files[0];if(!f)return;try{const o=JSON.parse(await f.text());const d=o.dados||o;if(!d||typeof d.food!=='object')throw 0;
   for(const c of Object.keys(local))local[c]={...local[c],...(d[c]||{})};saveLocal();fromLocal();renderAll();toast('Backup restaurado')}catch(e){toast('Arquivo de backup inválido')}$('imp').value=''};
 meal=defMeal();loadLocal();renderMeals();renderAll();
-{const u=new URLSearchParams(location.search);if(u.get('tab')){showTab(u.get('tab'));history.replaceState(null,'',location.pathname)}if(u.has('agua')){day=today();bumpWater(1);toast('+1 copo de água');history.replaceState(null,'',location.pathname)}}
+{const u=new URLSearchParams(location.search);if(u.has('boss')){history.replaceState(null,'',location.pathname);setTimeout(openBoss,500)}else if(!u.get('tab')&&!u.has('agua'))bossAuto();if(u.get('tab')){showTab(u.get('tab'));history.replaceState(null,'',location.pathname)}if(u.has('agua')){day=today();bumpWater(1);toast('+1 copo de água');history.replaceState(null,'',location.pathname)}}
 {const open=works.find(w=>!w.done&&Date.now()-w.ts<6*3600e3);if(open){act=JSON.parse(JSON.stringify(open));renderTreino();wake()}}
 let bk='';try{bk=localStorage.getItem(LK+'-bk')||''}catch(e){}
 $('where').textContent=bk?`Último backup: ${dayLabel(bk).toLowerCase()}.`:'Você ainda não fez nenhum backup.';
