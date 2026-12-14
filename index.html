@@ -787,7 +787,19 @@ const FOODS=[
 ['Coxinha / salgado',290,9,32,14,80,'1 salgado','coxinha|salgado|pastel|esfiha|enroladinho',{}],
 ['Chocolate',540,6,58,31,25,'1 quadradinho grande','chocolate|bombom',{barra:90,pedaco:25}],
 ['Sorvete',200,3.5,24,10,80,'1 bola','sorvete|picole',{bola:80,pote:200}],
-['Refrigerante',42,0,10.6,0,350,'1 lata','refrigerante|refri|coca|guarana',{lata:350,copo:250}],
+['Refrigerante zero',1,0,0,0,350,'1 lata','refrigerante zero|refri zero|coca zero|pepsi zero|guarana zero|pepsi black|zero acucar',{lata:350,copo:250,garrafa:600}],
+['Refrigerante',42,0,10.6,0,350,'1 lata','refrigerante|refri|coca|coca cola|pepsi|guarana|fanta|sprite|soda|kuat|dolly',{lata:350,copo:250,garrafa:600}],
+['Cebola',40,1.1,9.3,.1,110,'1 cebola média','cebola|cebola roxa',{colher:12,fatia:15,pedaco:30}],
+['Alho',149,6.4,33,.5,3,'1 dente','alho',{dente:3,colher:9}],
+['Tomate',18,.9,3.9,.2,120,'1 tomate','tomate|tomate cereja',{fatia:20,pedaco:30}],
+['Alface',15,1.4,2.9,.2,40,'1 pratinho','alface|rucula|agriao|folhas',{prato:40,folha:10}],
+['Caipirinha',110,0,12,0,300,'1 copo','caipirinha|capirinha|caipirinia|caipira|caipi|caipiroska|caipivodka',{copo:300,taca:300}],
+['Cerveja',43,.5,3.6,0,350,'1 lata','cerveja|breja|chopp|chope|cerva|long neck',{lata:350,copo:300,garrafa:600,taca:300}],
+['Cerveja zero álcool',20,.3,4.5,0,350,'1 lata','cerveja zero|cerveja sem alcool',{lata:350,copo:300,garrafa:600}],
+['Vinho',85,.1,2.6,0,150,'1 taça','vinho|vinho tinto|vinho branco|espumante',{taca:150,copo:200,garrafa:750}],
+['Destilado (vodka, cachaça, whisky)',231,0,0,0,50,'1 dose','vodka|cachaca|pinga|whisky|uisque|gin|tequila|rum|conhaque|dose',{dose:50,copo:200}],
+['Energético',45,0,11,0,250,'1 lata','energetico|red bull|monster|tnt|baly',{lata:250,copo:200}],
+['Água de coco',19,.7,3.7,.2,300,'1 copo','agua de coco',{copo:300,caixinha:330}],
 ['Suco de laranja',45,.7,10.4,.1,250,'1 copo','suco|suco de laranja',{copo:250}]
 ].map(a=>({name:a[0],kcal:a[1],p:a[2],c:a[3],f:a[4],u:a[5],ul:a[6],k:a[7].split('|'),m:a[8]}));
 const DEF_PLAN={days:[
@@ -1509,7 +1521,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.14-23';
+const APPV='2026.12.14-24';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1589,9 +1601,9 @@ const UNITS=[[/^colher(?:es)? (?:de )?cha\b/,'colherc'],[/^colher(?:es)?(?: (?:d
  [/^fatias?\b/,'fatia'],[/^unidades?\b|^un\b|^unid\b/,'un'],[/^bifes?\b/,'bife'],[/^files?\b/,'file'],[/^pedacos?\b/,'pedaco'],
  [/^pratos?(?: (?:fundos?|rasos?))?\b/,'prato'],[/^scoops?\b|^medidas?\b|^dosadores?\b/,'scoop'],[/^potes?\b/,'pote'],[/^latas?\b/,'lata'],
  [/^punhados?\b/,'punhado'],[/^porc(?:ao|oes)\b/,'porcao'],[/^tigelas?\b|^cumbucas?\b/,'tigela'],[/^bolas?\b/,'bola'],[/^barras?\b/,'barra'],
- [/^pacotes?\b/,'pacote'],[/^kg\b|^quilos?\b/,'kg'],[/^g\b|^gr\b|^gramas?\b/,'g'],[/^ml\b/,'ml'],[/^l\b|^litros?\b/,'l']];
-const GEN={colher:20,colherc:5,concha:100,escumadeira:100,xicara:160,copo:200,fatia:25,bife:110,file:120,pedaco:80,prato:250,scoop:30,pote:170,lata:350,punhado:30,tigela:300,bola:80,barra:90,pacote:150};
-const UNAME={colher:'colher',colherc:'colher de chá',concha:'concha',escumadeira:'escumadeira',xicara:'xícara',copo:'copo',fatia:'fatia',un:'unid.',bife:'bife',file:'filé',pedaco:'pedaço',prato:'prato',scoop:'scoop',pote:'pote',lata:'lata',punhado:'punhado',porcao:'porção',tigela:'tigela',bola:'bola',barra:'barra',pacote:'pacote',g:'g',kg:'kg',ml:'ml',l:'L'};
+ [/^pacotes?\b/,'pacote'],[/^doses?\b/,'dose'],[/^tacas?\b/,'taca'],[/^garrafas?\b/,'garrafa'],[/^dentes?(?: de)?\b/,'dente'],[/^caixinhas?\b/,'caixinha'],[/^folhas?\b/,'folha'],[/^kg\b|^quilos?\b/,'kg'],[/^g\b|^gr\b|^gramas?\b/,'g'],[/^ml\b/,'ml'],[/^l\b|^litros?\b/,'l']];
+const GEN={colher:20,colherc:5,concha:100,escumadeira:100,xicara:160,copo:200,fatia:25,bife:110,file:120,pedaco:80,prato:250,scoop:30,pote:170,lata:350,punhado:30,tigela:300,bola:80,barra:90,pacote:150,dose:50,taca:150,garrafa:600,dente:3,caixinha:200,folha:10};
+const UNAME={colher:'colher',colherc:'colher de chá',concha:'concha',escumadeira:'escumadeira',xicara:'xícara',copo:'copo',fatia:'fatia',un:'unid.',bife:'bife',file:'filé',pedaco:'pedaço',prato:'prato',scoop:'scoop',pote:'pote',lata:'lata',punhado:'punhado',porcao:'porção',tigela:'tigela',bola:'bola',barra:'barra',pacote:'pacote',dose:'dose',taca:'taça',garrafa:'garrafa',dente:'dente',caixinha:'caixinha',folha:'folha',g:'g',kg:'kg',ml:'ml',l:'L'};
 const ALIAS=FOODS.flatMap(f=>f.k.map(a=>({f,a,re:new RegExp('(?:^|\\s)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:s|es)?(?=\\s|$)')}))).sort((x,y)=>y.a.length-x.a.length);
 function parseMeal(text){
   let t=norm(text).replace(/cafe com leite/g,'cafe_com_leite').replace(/[;\n+]/g,',').replace(/(\d)\s*(g|gr|kg|ml)\b/g,'$1 $2');
@@ -1604,7 +1616,7 @@ function parseMeal(text){
     if(m){const v=m[1];q=NUMW[v]??(v.includes('/')?(()=>{const[a,b]=v.split('/');return num(a)/num(b)})():num(v));ch=ch.slice(m[0].length)}
     let unit=null;for(const[re,k]of UNITS){const u=ch.match(re);if(u){unit=k;break}}
     const hit=ALIAS.find(x=>x.re.test(ch));
-    if(!hit){if(/[a-z]{3}/.test(ch))out.push({raw:ch,miss:true});continue}
+    if(!hit){let r=ch;for(const[re]of UNITS){if(re.test(r)){r=r.replace(re,'').replace(/^\s*(?:de\s+)?/,'');break}}if(/[a-z]{3}/.test(r))out.push({raw:r||ch,miss:true});continue}
     const f=hit.f;let g;
     if(unit==='g'||unit==='ml')g=q;else if(unit==='kg'||unit==='l')g=q*1000;
     else if(unit&&unit!=='un'&&unit!=='porcao')g=q*(f.m[unit]??GEN[unit]??f.u);else g=q*f.u;
