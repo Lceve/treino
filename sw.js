@@ -1,4 +1,4 @@
-const CACHE = 'treino-v2';
+const CACHE = 'treino-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -40,4 +40,21 @@ self.addEventListener('fetch', e => {
       })
     );
   }
+});
+
+// Lembretes de água (enviados pelo GitHub Actions)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Hora da água 💧', {
+    body: d.body || 'Bebe um copo agora.',
+    icon: 'icon-192.png', badge: 'icon-192.png', tag: 'agua', renotify: true,
+    actions: [{ action: 'bebi', title: 'Bebi 1 copo' }]
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL(e.action === 'bebi' ? './?agua=1' : './', self.registration.scope).href;
+  e.waitUntil(clients.openWindow(url));
 });
