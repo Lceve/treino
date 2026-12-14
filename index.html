@@ -795,6 +795,14 @@ const FOODS=[
 ['Iogurte proteico',60,10,4,0,250,'1 pote','iogurte proteico|yopro|whey drink',{pote:250}],
 ['Queijo muçarela',330,22.6,3,25.2,15,'1 fatia','queijo|mussarela|mucarela|muzzarela|queijo mussarela',{fatia:15,colher:15}],
 ['Queijo minas',264,17.4,3.2,20.2,30,'1 fatia','queijo minas|queijo branco|minas frescal',{fatia:30}],
+['Cheddar',400,25,1.3,33,20,'1 fatia','cheddar|chedar|cheder|chedder|chegar|queijo cheddar|cheddar cremoso',{fatia:20,colher:20}],
+['Bacon',540,37,1.4,42,10,'1 fatia','bacon|bacon frito|toucinho',{fatia:10,colher:10,pedaco:15}],
+['Pão de hambúrguer',270,9,48,4.5,60,'1 pão','pao de hamburguer|pao de hamburger|pao brioche|brioche',{}],
+['Carne de hambúrguer',250,17,0,20,120,'1 carne (blend)','carne de hamburguer|blend|burger|hamburguer de carne|disco de carne',{}],
+['Molho barbecue',170,1,40,.6,15,'1 colher','molho bbq|bbq|barbecue|molho barbecue|barbacue',{colher:15}],
+['Ketchup',110,1.2,26,.2,15,'1 colher','ketchup|catchup|catchupe',{colher:15}],
+['Maionese',680,1,1,75,12,'1 colher','maionese|maio|molho branco',{colher:12}],
+['Mostarda',66,4,6,3.3,10,'1 colher','mostarda',{colher:10}],
 ['Presunto',94,14,1,3.5,15,'1 fatia','presunto|peito de peru',{fatia:15}],
 ['Requeijão',257,9.6,2.4,23.4,15,'1 colher de sopa','requeijao|catupiry',{colher:15}],
 ['Manteiga / margarina',726,.4,.1,82.4,5,'1 colher de chá','manteiga|margarina',{colher:10,colherc:5}],
@@ -1575,7 +1583,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.14-25';
+const APPV='2026.12.14-26';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1710,15 +1718,22 @@ function parseMeal(text){
     let q=1,m=ch.match(new RegExp('^('+qtyTok+')\\s*'));
     if(m){const v=m[1];q=NUMW[v]??(v.includes('/')?(()=>{const[a,b]=v.split('/');return num(a)/num(b)})():num(v));ch=ch.slice(m[0].length)}
     let unit=null;for(const[re,k]of UNITS){const u=ch.match(re);if(u){unit=k;break}}
-    const hit=ALIAS.find(x=>x.re.test(ch));
+    const hits=multiHits(ch);
+    if(hits.length>1){hits.forEach((h,k)=>{const f=h.f;let g;if(k===0){if(unit==='g'||unit==='ml')g=q;else if(unit==='kg'||unit==='l')g=q*1000;else if(unit&&unit!=='un'&&unit!=='porcao')g=q*(f.m[unit]??GEN[unit]??f.u);else g=q*f.u}else g=f.m.fatia&&f.m.fatia<f.u?f.m.fatia:f.u;
+      out.push({f,g:Math.round(g),raw:h.a,desc:k===0&&q!==1?`${nf(q,2)} × ${f.ul}`:(k>0&&f.m.fatia&&f.m.fatia<f.u?'1 fatia':f.ul)})});continue}
+    const hit=hits[0];
     if(!hit){let r=ch;for(const[re]of UNITS){if(re.test(r)){r=r.replace(re,'').replace(/^\s*(?:de\s+)?/,'');break}}if(/[a-z]{3}/.test(r))out.push({raw:r||ch,miss:true});continue}
     const f=hit.f;let g;
     if(unit==='g'||unit==='ml')g=q;else if(unit==='kg'||unit==='l')g=q*1000;
     else if(unit&&unit!=='un'&&unit!=='porcao')g=q*(f.m[unit]??GEN[unit]??f.u);else g=q*f.u;
     out.push({f,g:Math.round(g),raw:ch,desc:unit&&UNAME[unit]?`${nf(q,2)} ${UNAME[unit]}`:(q===1?f.ul:`${nf(q,2)} × ${f.ul}`)});
   }
+  const bi=out.findIndex(x=>x.f&&x.f.name==='Hambúrguer (lanche)'),ci=out.findIndex(x=>x.f&&(x.f.name==='Bife grelhado'||x.f.name==='Carne de hambúrguer'));
+  if(bi>=0&&ci>=0){const n=out[bi].g/out[bi].f.u,pb=byName('Pão de hambúrguer'),cb=byName('Carne de hambúrguer');out[bi]={f:pb,g:Math.round(pb.u*n),raw:'pão',desc:n===1?pb.ul:`${nf(n,2)} × ${pb.ul}`};if(out[ci].f.name==='Bife grelhado')out[ci]={f:cb,g:cb.u,raw:'carne',desc:cb.ul}}
   return out;
 }
+function multiHits(ch){const used=[],res=[];for(const x of ALIAS){const m=ch.match(new RegExp(x.re.source));if(!m)continue;const st=m.index,en=st+m[0].length;if(used.some(([a,b])=>st<b&&en>a))continue;
+  if(res.some(r=>r.f===x.f))continue;used.push([st,en]);res.push({f:x.f,a:x.a,st})}return res.sort((a,b)=>a.st-b.st)}
 let parsed=[];
 function renderParsed(){
   if(!parsed.length){$('aiprev').innerHTML='';$('aibtns').hidden=true;return}
