@@ -301,7 +301,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 
   <div class="win">
    <h3>CHEFÃO DA SEMANA</h3>
-   <div class="boss"><div class="bart" id="bossart"></div><div><b id="bossname" style="font:800 20px Archivo,sans-serif"></b><div class="xpb" style="height:12px;margin-top:8px"><i id="bosshp" style="width:100%"></i></div><p class="mut" style="margin:8px 0 0" id="bossinfo"></p><p class="mut" style="margin:4px 0 0;font-size:13px" id="bosshist"></p></div></div>
+   <div class="boss"><div class="bart" id="bossart"></div><div><b id="bossname" style="font:800 20px Archivo,sans-serif"></b><div class="xpb" style="height:12px;margin-top:8px"><i id="bosshp" style="width:100%"></i></div><p class="mut" style="margin:8px 0 0" id="bossinfo"></p><p style="margin:6px 0 0;font-weight:700;color:var(--progl)" id="bosscrit"></p><p class="mut" style="margin:4px 0 0;font-size:13px" id="bosshist"></p></div></div>
   </div>
 
   <div class="win">
@@ -366,6 +366,14 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
    <button class="hot" id="addbody" style="margin-top:12px">Registrar</button>
    <div class="list" id="blist" style="margin-top:12px"></div>
   </div>
+  <div class="blk">
+   <h2>Evolução da força</h2>
+   <select id="exsel" aria-label="Exercício"></select>
+   <div class="stat" id="exstat" style="margin-top:12px"></div>
+   <svg id="exchart" role="img" aria-label="Gráfico de força do exercício" style="width:100%;height:220px;display:block;margin-top:8px"></svg>
+   <p class="mut" style="margin:4px 0 0;font-size:13px">Carga máxima estimada pra 1 repetição em cada treino. Pontos vermelhos = recorde.</p>
+   <div id="exsum" style="margin-top:12px"></div>
+  </div>
   <div class="blk"><h2>Treinos por semana</h2><div class="wb" id="wbars"></div></div>
   <div class="blk" style="border:0"><h2>Recordes</h2><p class="mut" style="margin-top:-6px">Melhor série de cada exercício e a carga máxima estimada pra 1 repetição.</p><div id="prs"></div></div>
  </div>
@@ -429,6 +437,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
  <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg>Progresso</button>
  <button data-tab="mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</button>
 </nav>
+<div id="hitfx"></div>
 <div id="celeb" hidden></div>
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo">Desfazer</button></div>
 
@@ -469,6 +478,10 @@ body{background:#000}
 .bnav{background:#000;border-top-color:var(--line)}.bnav button[aria-current=page]{color:var(--progl)}
 input,textarea,select{background:var(--card)}
 button.hot{background:var(--prog);color:#fff}
+#hitfx{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font:800 30px/1.1 Archivo,sans-serif;text-align:center;padding:14px 20px;border-radius:16px;pointer-events:none;opacity:0;z-index:30;max-width:90vw;transition:opacity .2s,transform .25s}
+#hitfx.show{opacity:1;transform:translate(-50%,-50%) scale(1)}#hitfx.crit{color:#fff;background:var(--prog);box-shadow:0 0 40px var(--prog)}#hitfx.rec{color:#fff;background:var(--tom);box-shadow:0 0 50px var(--tom)}
+.set.hit-crit .ck{background:var(--prog)!important;border-color:var(--prog)!important;color:#fff!important}.set.hit-rec .ck{background:var(--tom)!important;border-color:var(--tom)!important;color:#fff!important}
+#exsel{margin-top:4px}
 .how{margin-top:6px}.how summary{min-height:36px;font-size:14px;color:var(--progl)}.how ul{margin:0 0 6px;padding-left:20px;font-size:14px}.how a{color:var(--progl);font-size:14px}
 .boss{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}.bart{aspect-ratio:5/4;border-radius:12px;overflow:hidden;background:#000;border:1px solid #2c2640}.bart img,.bart svg{width:100%;height:100%;object-fit:cover;display:block}
 .achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.ac{border:1px solid #2c2640;border-radius:12px;padding:8px;display:grid;gap:2px;opacity:.45}.ac.on{opacity:1;border-color:var(--prog)}.ac b{font-size:14px}.ac span{font-size:12px;color:var(--mut)}
@@ -746,6 +759,7 @@ $('wsave').onclick=async()=>{const ok=wparsed.filter(x=>!x.miss);if(!ok.length)r
   const w={id:rid(),date:dt,ts,end:ts,done:true,src:'texto',day:pd0?pd0.id:'L',days:Object.keys(cnt),name:pd0?pd0.name:'Treino livre',notes:'',ex:ok.map(x=>({n:x.n,r:x.r,rest:x.rest,sets:x.sets}))};
   await put('workouts',w.id,w);wparsed=[];renderWParsed();$('wtxt').value='';toast(`Treino salvo: ${ok.length} exercícios`)};
 $('qrest').onclick=e=>{const b=e.target.closest('[data-r]');if(b)startRest(+b.dataset.r)};
+function hitFx(msg,cls){const f=$('hitfx');f.textContent=msg;f.className='show '+cls;try{navigator.vibrate&&navigator.vibrate(cls==='rec'?[80,40,80,40,160]:[60,40,120])}catch(e){};clearTimeout(f._t);f._t=setTimeout(()=>f.className='',1800)}
 function exCard(e,i){
   const last=lastSets(e.n),top=topRep(e.r);
   const up=last.length>=e.sets.length&&top&&last.every(s=>num(s.r)>=top);
@@ -753,6 +767,7 @@ function exCard(e,i){
   ${exExtras(e)}
   <div class="rguide">Descanso ideal: <b>${restTxt(e.rest||90)}</b> <span class="mut">${restWhy(e.rest||90)} · o timer começa ao marcar ✓</span></div>
   ${last.length?`<div class="last">Última vez: ${last.map(s=>esc(nf(num(s.kg),1))+'×'+esc(s.r)).join(' · ')}</div>`:'<div class="last">Primeira vez: escolha uma carga que deixe 1–2 reps sobrando.</div>'}
+  ${topRep(e.r)?`<div class="mut" style="font-size:13px;margin-top:2px">Passou de ${topRep(e.r)} reps = <b style="color:var(--progl)">CRÍTICO ×2</b> · bateu seu recorde = <b style="color:var(--tom)">×3</b></div>`:''}
   ${up?`<div class="hint">Bateu ${top} reps em todas: suba a carga hoje (+2,5 kg).</div>`:''}
   <div class="sh"><span>#</span><span>kg</span><span>reps</span><span></span></div>
   ${e.sets.map((s,j)=>`<div class="set ${s.done?'dn':''}" data-s="${j}"><span>${j+1}</span><input data-k="kg" inputmode="decimal" value="${esc(s.kg)}" aria-label="Carga série ${j+1}"><input data-k="r" inputmode="numeric" value="${esc(s.r)}" placeholder="${esc(last[j]?.r||top||'')}" aria-label="Reps série ${j+1}"><button class="ck" aria-label="Concluir série ${j+1}">✓</button></div>`).join('')}
@@ -781,7 +796,7 @@ function startRest(sec){
 }
 
 /* ================= RENDER: PROGRESSO ================= */
-function renderProg(){
+function renderProg(){try{renderStrength()}catch(e){}
   const b=[...body].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
   const l=b[b.length-1],ago=b.filter(x=>pd(x.date)<=addD(new Date(),-28)).pop()||b[0];
   const weeks=[];for(let i=7;i>=0;i--){const s=addD(monday(new Date()),-7*i),e=addD(s,7);weeks.push({s,n:works.filter(w=>w.done&&pd(w.date)>=s&&pd(w.date)<e).length})}
@@ -810,6 +825,32 @@ function drawChart(b){
    `<text x="${pad}" y="${H-6}" fill="currentColor" opacity=".7" font-size="12">${esc(dayLabel(b[0].date))}</text><text x="${W-pad}" y="${H-6}" text-anchor="end" fill="currentColor" opacity=".7" font-size="12">${esc(dayLabel(b[b.length-1].date))}</text>`+
    `<text x="${X(b[b.length-1].date)}" y="${Y(b[b.length-1].kg)-10}" text-anchor="end" fill="currentColor" font-size="13" font-weight="700">${nf(b[b.length-1].kg,1)} kg</text>`;
 }
+function exSeries(name){const out=[];for(const w of [...works].filter(w=>w.done).sort((a,b)=>a.ts-b.ts)){let b=0,bs=null;for(const e of w.ex||[])if(e.n===name)for(const s of e.sets)if(s.done&&num(s.kg)>0&&num(s.r)>0){const v=e1rm(num(s.kg),num(s.r));if(v>b){b=v;bs=s}}if(b)out.push({date:w.date,v:b,kg:num(bs.kg),r:num(bs.r)})}return out}
+function renderStrength(){
+  const cnt={};for(const w of doneW())for(const e of w.ex||[])if(e.sets.some(s=>s.done&&num(s.kg)>0))cnt[e.n]=(cnt[e.n]||0)+1;
+  const names=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);const sel=$('exsel');
+  if(!names.length){sel.hidden=true;$('exstat').innerHTML='';$('exsum').innerHTML='';$('exchart').innerHTML=`<text x="50%" y="50%" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">O gráfico aparece depois do primeiro treino com carga</text>`;return}
+  sel.hidden=false;const cur=names.includes(sel.value)?sel.value:names[0];
+  if(sel.dataset.k!==names.join('|')){sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');sel.dataset.k=names.join('|')}sel.value=cur;
+  const S=exSeries(cur),f=S[0],l=S[S.length-1],dv=l.v-f.v;
+  $('exstat').innerHTML=`<div><b>${nf(l.v)} kg</b><span class="mut">1RM estimado hoje</span></div><div><b style="color:${dv>0?'var(--progl)':'var(--ink)'}">${dv>=0?'+':''}${nf(dv,1)} kg</b><span class="mut">${S.length>1?`desde ${dayLabel(f.date).toLowerCase()} (${dv>=0?'+':''}${nf(dv/f.v*100)}%)`:'primeiro registro'}</span></div><div><b>${nf(l.kg,1)}×${l.r}</b><span class="mut">melhor série recente</span></div>`;
+  drawEx(S);
+  $('exsum').innerHTML=names.slice(0,6).map(n=>{const s=exSeries(n),d=s[s.length-1].v-s[0].v;return `<div class="pr"><span>${esc(n)}</span><span style="color:${d>0?'var(--progl)':'var(--mut)'}">${s.length>1?(d>=0?'+':'')+nf(d,1)+' kg':'—'}</span></div>`}).join('');
+}
+function drawEx(S){const svg=$('exchart'),W=svg.clientWidth||340,H=220,pl=40,pr=16,pt=18,pb=26;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(S.length<2){svg.innerHTML=`<circle cx="${W/2}" cy="${H/2}" r="6" fill="var(--prog)"/><text x="${W/2}" y="${H/2+28}" text-anchor="middle" fill="currentColor" opacity=".7" font-size="13">${nf(S[0].v)} kg · registre mais treinos pra ver a linha subir</text>`;return}
+  const vs=S.map(x=>x.v),lo=Math.floor(Math.min(...vs)*.95),hi=Math.ceil(Math.max(...vs)*1.03),X=i=>pl+i/(S.length-1)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo||1))*(H-pt-pb);
+  let run=0;const pts=S.map((x,i)=>{const rec=x.v>run;run=Math.max(run,x.v);return{x:X(i),y:Y(x.v),rec,v:x.v}});
+  const line=pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  svg.innerHTML=`<defs><linearGradient id="exg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--prog)" stop-opacity=".45"/><stop offset="1" stop-color="var(--prog)" stop-opacity="0"/></linearGradient></defs>
+   ${[lo,(lo+hi)/2,hi].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${nf(v)}</text>`).join('')}
+   <polygon points="${pts[0].x},${H-pb} ${line} ${pts[pts.length-1].x},${H-pb}" fill="url(#exg)"/>
+   <polyline points="${line}" fill="none" stroke="var(--progl)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+   ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${p.rec?5:3.5}" fill="${p.rec?'var(--tom)':'var(--progl)'}"/>`).join('')}
+   <text x="${pts[pts.length-1].x}" y="${pts[pts.length-1].y-10}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${nf(pts[pts.length-1].v)} kg</text>
+   <text x="${pl}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6">${esc(dayLabel(S[0].date))}</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${esc(dayLabel(S[S.length-1].date))}</text>`}
+$('exsel').onchange=renderStrength;
+new ResizeObserver(()=>{if(!$('t-prog').hidden)renderStrength()}).observe($('exchart'));
 const ro=new ResizeObserver(()=>{if(!$('t-prog').hidden)drawChart([...body].sort((a,b)=>a.date<b.date?-1:1))});ro.observe($('chart'));
 
 /* ================= RENDER: MAIS ================= */
@@ -1043,13 +1084,23 @@ function exExtras(e){
 
 /* ================= MOEDAS, CHEFÃO, LOJA, CONQUISTAS ================= */
 const BOSSES=[['Golem de Ferro','#8b6fd6'],['Rei Goblin da Preguiça','#5fd38f'],['Lobo das Sombras','#b48cff'],['Hidra do Sedentarismo','#ff9f43'],['Lich do Sofá','#c9b8ff'],['Dragão de Cinzas','#ff2d55']];
-const wkVol=(ws)=>{const we=addD(ws,7);let v=0;const bw=([...body].sort((a,b)=>a.date<b.date?-1:1).pop()||{}).kg||68.5;
-  for(const w of works)if(w.done&&pd(w.date)>=ws&&pd(w.date)<we)for(const e of w.ex||[])for(const s of e.sets)if(s.done)v+=(num(s.kg)||bw*.6)*(num(s.r)||0);
-  for(let i=0;i<7;i++){const dd=daysDoc[ymd(addD(ws,i))]||{};for(const k of['corpo','pen']){const c=dd[k]||{};v+=((c.flex||0)+(c.agach||0)+(c.abd||0))*bw*.5+(c.run||0)*200}}
-  return Math.round(v)};
+const bwNow=()=>([...body].sort((a,b)=>a.date<b.date?-1:1).pop()||{}).kg||68.5;
+function allHits(){/* cada série feita vira um golpe no chefão: normal ×1, crítico ×2 (passou do topo das reps), recorde ×3 */
+  const best={},out=[],bw=bwNow();
+  for(const w of [...works].filter(w=>w.done).sort((a,b)=>a.ts-b.ts))for(const e of w.ex||[]){const top=topRep(e.r);
+    for(const s of e.sets){if(!s.done)continue;const kg=num(s.kg)||0,r=num(s.r)||0;if(!r)continue;const base=(kg||bw*.6)*r,v=kg>0?e1rm(kg,r):0,prevB=best[e.n]||0;
+      let mult=1,type='';if(kg>0&&prevB>0&&v>prevB*1.001){mult=3;type='rec'}else if(top&&r>top){mult=2;type='crit'}
+      if(v>prevB)best[e.n]=v;out.push({date:w.date,n:e.n,kg,r,base,dmg:base*mult,mult,type})}}
+  return out}
+const bestE1=name=>{let b=0;for(const w of doneW())for(const e of w.ex||[])if(e.n===name)for(const s of e.sets)if(s.done&&num(s.kg)>0&&num(s.r)>0)b=Math.max(b,e1rm(num(s.kg),num(s.r)));return b};
+const wkVol=(ws,H)=>{const we=addD(ws,7),bw=bwNow();let v=0,raw=0,crit=0,rec=0,extra=0;H=H||allHits();
+  for(const h of H){const d=pd(h.date);if(d>=ws&&d<we){v+=h.dmg;raw+=h.base;if(h.type==='crit')crit++;if(h.type==='rec')rec++;extra+=h.dmg-h.base}}
+  for(let i=0;i<7;i++){const dd=daysDoc[ymd(addD(ws,i))]||{};for(const k of['corpo','pen']){const c=dd[k]||{};const x=((c.flex||0)+(c.agach||0)+(c.abd||0))*bw*.5+(c.run||0)*200;v+=x;raw+=x}}
+  return{v:Math.round(v),raw:Math.round(raw),crit,rec,extra:Math.round(extra)}};
 function bosses(){const out=[];const s0=monday(pd(heroCfg().start)),now=monday(new Date());let prev=0;
-  for(let ws=new Date(s0),i=0;ws<=now;ws=addD(ws,7),i++){const d=ymd(ws),dl=isDeload(d);const hp=Math.round(Math.max(20000,prev*1.05)*(dl?.6:1));const v=wkVol(ws);
-    out.push({i,ws,d,hp,dmg:v,dead:v>=hp,cur:ws.getTime()===now.getTime(),b:BOSSES[i%BOSSES.length],deload:dl});prev=Math.max(prev,v)}
+  const H=allHits();
+  for(let ws=new Date(s0),i=0;ws<=now;ws=addD(ws,7),i++){const d=ymd(ws),dl=isDeload(d);const hp=Math.round(Math.max(20000,prev*1.05)*(dl?.6:1));const W=wkVol(ws,H);
+    out.push({i,ws,d,hp,dmg:W.v,crit:W.crit,rec:W.rec,extra:W.extra,dead:W.v>=hp,cur:ws.getTime()===now.getTime(),b:BOSSES[i%BOSSES.length],deload:dl});prev=Math.max(prev,W.raw)}
   return out}
 const DEF_REWARDS=[['Uma pizza no fim de semana',400],['2h de jogo sem culpa',150],['Sobremesa',120],['Lanche fora',300]];
 const rewards=()=>((local.settings.main||{}).rewards)||DEF_REWARDS;
@@ -1075,7 +1126,8 @@ function renderExtras(){
     $('bossart').innerHTML=bossSvg(cb.b[1],cb.dead);const bsrc=`img/boss-${cb.i%BOSSES.length+1}.jpg`;if(!IMGMISS.has(bsrc)){const im=new Image();im.alt=cb.b[0];im.onload=()=>{$('bossart').innerHTML='';$('bossart').append(im)};im.onerror=()=>IMGMISS.add(bsrc);im.src=bsrc}
     $('bossname').textContent=cb.b[0]+(cb.deload?' (semana leve)':'');
     $('bosshp').style.width=`${(1-pct)*100}%`;$('bosshp').style.background=cb.dead?'var(--ink)':pct>.7?'var(--prog)':'var(--tom)';
-    $('bossinfo').textContent=cb.dead?`Derrotado! +50 moedas. Volume da semana: ${nf(cb.dmg)} kg.`:`Vida: ${nf(left)} / ${nf(cb.hp)}. Cada kg × rep que você levanta essa semana é dano. Flexões, agachamentos e corrida da missão de corpo também contam.`;
+    $('bossinfo').textContent=cb.dead?`Derrotado! +50 moedas. Volume da semana: ${nf(cb.dmg)} kg.`:`Vida: ${nf(left)} / ${nf(cb.hp)}. Cada kg × rep é dano. Passou do topo das reps: CRÍTICO ×2. Bateu seu recorde: GOLPE RECORDE ×3.`;
+    $('bosscrit').textContent=cb.crit||cb.rec?`Esta semana: ${cb.crit} ${cb.crit===1?'crítico':'críticos'} e ${cb.rec} ${cb.rec===1?'golpe recorde':'golpes recorde'} (+${nf(cb.extra)} de dano extra)`:'Nenhum crítico ainda esta semana.';
     $('bosshist').textContent=bs.length>1?`Chefões derrotados: ${bs.filter(b=>b.dead).length} de ${bs.length-(cb.dead?0:1)} semanas fechadas`:'';}
   const bal=coinsEarned()-spent();$('coins').textContent=nf(bal);$('coins2').textContent=nf(bal);
   $('shop').innerHTML=rewards().map(([n,c],i)=>`<div class="pv" style="grid-template-columns:minmax(0,1fr) auto auto"><span><b>${esc(n)}</b><small class="mut">${nf(c)} moedas</small></span><button class="hb" data-buy="${i}" ${bal<c?'disabled':''}>Resgatar</button><button class="gh" data-rdel="${i}" aria-label="Remover">×</button></div>`).join('');
@@ -1201,6 +1253,9 @@ $('wex').addEventListener('click',e=>{
   if(!s.done&&!s.r){const ph=row.querySelector('[data-k=r]').placeholder;if(ph){s.r=ph;row.querySelector('[data-k=r]').value=ph}}
   if(!s.done&&!(num(s.r)>0)){toast('Preencha as reps');return}
   s.done=!s.done;row.classList.toggle('dn',s.done);saveAct();
+  if(s.done){const kg=num(s.kg)||0,r=num(s.r)||0,top=topRep(ex.r),b=bestE1(ex.n),v=kg>0?e1rm(kg,r):0,base=(kg||bwNow()*.6)*r;
+    let msg='',cls='';if(kg>0&&b>0&&v>b*1.001){msg=`GOLPE RECORDE! ${nf(base*3)} de dano (×3)`;cls='rec'}else if(top&&r>top){msg=`CRÍTICO! ${nf(base*2)} de dano (×2)`;cls='crit'}
+    if(msg){hitFx(msg,cls);row.classList.add('hit-'+cls)}}
   if(s.done){const allDone=act.ex.every(x=>x.sets.every(y=>y.done));if(allDone){toast('Tudo feito! Finalize o treino.');$('rest').hidden=true}else startRest(ex.rest||90)}
 });
 $('snotes').oninput=()=>{act.notes=$('snotes').value;saveAct()};
