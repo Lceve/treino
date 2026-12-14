@@ -519,6 +519,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
  <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg>Progresso</button>
  <button data-tab="mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</button>
 </nav>
+<canvas id="bgfx" aria-hidden="true"></canvas>
 <div id="hitfx"></div>
 <div id="celeb" hidden></div>
 <div id="bossov" hidden role="dialog" aria-modal="true" aria-labelledby="bovname"><canvas id="bovfx" aria-hidden="true"></canvas><div class="bovc" id="bovc"><div class="bovimg"><div class="bovart" id="bovart"></div><span class="bovchip"><i></i>PERIGO</span><button class="bovclose" id="bovclose" aria-label="Fechar">×</button><div class="bovtitle"><small id="bovsub">CHEFÃO DA SEMANA</small><b id="bovname"></b></div></div><div class="bovbody"><div class="bovhpl"><span>Vida</span><span id="bovhpt"></span></div><div class="bovhp"><i id="bovhp"></i></div><div class="bovst"><div><b id="bovd"></b><span>dias pra derrubar</span></div><div><b id="bovdmg"></b><span>dano causado</span></div><div><b id="bovcr"></b><span>críticos</span></div></div><p class="bovtxt" id="bovtxt"></p><div class="bovbt"><button id="bovgo">Lutar agora</button><button class="gh" id="bovx">Depois</button></div></div></div></div>
@@ -573,6 +574,10 @@ button.hot{background:var(--prog);color:#fff}
 #sdel,#wcancel,#aino{color:var(--tom);border-color:color-mix(in srgb,var(--tom) 50%,transparent)}
 </style>
 <style id="glow">
+.sys{background:transparent!important}
+#bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:.85}
+body{background:#000!important}
+
 /* ===== Visual "glow": cartões com brilho (GlowCard), nav em pílula que expande (Expandable Tabs), chips, toast com faixa ===== */
 body{background:#000 radial-gradient(120% 60% at 100% -10%,rgba(139,111,214,.16),transparent 60%) fixed,#000;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 body::before{content:"";position:fixed;inset:auto -20% -30% -20%;height:60vh;background:radial-gradient(50% 50% at 30% 60%,rgba(255,45,85,.06),transparent 70%);pointer-events:none;z-index:-1}
@@ -581,7 +586,7 @@ body::before{content:"";position:fixed;inset:auto -20% -30% -20%;height:60vh;bac
 .hero,.rb,.kb{background:transparent!important;border-bottom:0!important}
 .hero h1,.rb h1,.kb h1,#left{background:linear-gradient(180deg,#fff 30%,#c9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* blocos viram cartões */
-.blk{position:relative;margin:12px 12px 0;padding:20px 18px;border:1px solid rgba(255,255,255,.06)!important;border-radius:24px;background:linear-gradient(180deg,rgba(22,19,32,.9),rgba(10,9,14,.92));box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 40px -24px rgba(0,0,0,.9)}
+.blk{position:relative;margin:12px 12px 0;padding:20px 18px;border:1px solid rgba(255,255,255,.06)!important;border-radius:24px;background:linear-gradient(180deg,rgba(22,19,32,.8),rgba(10,9,14,.86));box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 40px -24px rgba(0,0,0,.9)}
 @media(min-width:784px){.blk{max-width:760px;margin-inline:auto}}
 .w>.blk{margin-inline:0}.blk>.w{padding:0}
 h2{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.01em}
@@ -1414,6 +1419,24 @@ $('bossbar').onclick=openBoss;$('bovx').onclick=()=>closeBoss();$('bovclose').on
 $('bossov').onclick=e=>{if(e.target.id==='bossov'||e.target.id==='bovfx')closeBoss()};addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('bossov').hidden)closeBoss();else $('mapov').hidden=true});
 setTimeout(()=>{$('bossart').style.cursor='pointer';$('bossart').onclick=openBoss},0);
 function bossAuto(){try{const mk=LK+'-monthpop',ym=today().slice(0,7),M=months(),x=M.find(m=>m.cur);if(x&&!x.dead&&localStorage.getItem(mk)!==ym&&localStorage.getItem(LK+'-bossday')===today()){localStorage.setItem(mk,ym);setTimeout(()=>openMonth(x),700);return}}catch(e){}const cb=curBoss();if(!cb||cb.dead)return;const k=LK+'-bossday',t=today();try{if(localStorage.getItem(k)===t)return;localStorage.setItem(k,t)}catch(e){}setTimeout(openBoss,700)}
+(function bgShader(){const c=$('bgfx'),gl=c&&c.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl)return;
+  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);return x},pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.02+vec2(3.1,1.7);a*=.5;}return v;}
+void main(){vec2 uv=gl_FragCoord.xy/r;vec2 q=uv*vec2(r.x/r.y,1.)*1.3;float s=t*.035;
+ vec2 w=vec2(fbm(q+vec2(s,-s)),fbm(q+vec2(4.2,1.3)+s));float f=fbm(q+w*2.2+vec2(0.,s));
+ float band=smoothstep(.55,.9,f)*smoothstep(1.,.2,uv.y+.15*sin(uv.x*3.+t*.1));
+ vec3 c=vec3(0.);c+=vec3(.36,.2,.82)*smoothstep(.3,.8,f)*1.05;c+=vec3(.62,.48,1.)*band*.9;c+=vec3(1.)*pow(smoothstep(.72,.97,f),2.5)*.7;
+ c*=.45+.55*smoothstep(1.6,.1,length((uv-vec2(.65,.9))*vec2(1.,1.3)));
+ gl_FragColor=vec4(c,1.);}`));
+  gl.linkProgram(pr);gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);const ur=gl.getUniformLocation(pr,'r'),ut=gl.getUniformLocation(pr,'t');
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();let last=0;
+  const fr=now=>{if(!document.hidden&&now-last>50){last=now;const k=.35,w=Math.max(1,Math.round(innerWidth*k)),hh=Math.max(1,Math.round(innerHeight*k));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}
+    gl.viewport(0,0,w,hh);gl.uniform2f(ur,w,hh);gl.uniform1f(ut,(now-t0)/1000+20);gl.drawArrays(gl.TRIANGLES,0,3)}if(!still)requestAnimationFrame(fr)};requestAnimationFrame(fr)})();
 function renderAll(){try{renderBossBar()}catch(e){}renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
 
 /* ================= EVENTOS ================= */
