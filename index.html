@@ -187,26 +187,48 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .od.ok i,.od.rep i,.od.rest i{background:#fff1dc}.od.debt i{background:color-mix(in srgb,var(--tom) 18%,transparent)}.od.frz i{background:#dff3ff;color:#1f6fd1}.od.x i{color:var(--tom)}.od.fut i{background:transparent;border:1.5px dashed var(--line)}
 .ofm{margin:10px 0 0;font-weight:600;font-size:15px}.of.risk .ofm{color:var(--tom)}
 .ofs{margin:4px 0 0;font-size:13px;color:var(--mut)}.ofs span{font-size:12px}
-.bossbar{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;margin-top:12px;padding:8px 12px 8px 8px;text-align:left;background:#1a0008;color:var(--ink);border:1.5px solid var(--tom);border-radius:14px;animation:bglow 1.6s ease-in-out infinite alternate}
-.bossbar.dead{animation:none;border-color:var(--line);background:var(--card)}
-.bossbar .ba{width:56px;height:56px;border-radius:10px;overflow:hidden;background:#000}.bossbar .ba img,.bossbar .ba svg{width:100%;height:100%;object-fit:cover;display:block}
-.bossbar small{display:block;color:var(--tom);font-weight:800;font-size:12px;letter-spacing:.06em}.bossbar.dead small{color:var(--mut)}.bossbar b{display:block;font-size:16px}.bossbar .bh{display:block;height:6px;border-radius:4px;background:#2a1018;margin-top:6px;overflow:hidden}.bossbar .bh i{display:block;height:100%;background:var(--tom)}
-@keyframes bglow{from{box-shadow:0 0 0 rgba(255,45,85,0)}to{box-shadow:0 0 22px rgba(255,45,85,.55)}}
-#bossov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(120,0,20,.55),rgba(0,0,0,.94) 70%);animation:bovin .35s ease-out}
-#bossov[hidden]{display:none!important}
-@keyframes bovin{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
-.bovc{width:min(420px,100%);text-align:center;color:#fff}
-.bovwarn{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--tom);font-weight:800;font-size:13px;letter-spacing:.08em;animation:bwarn .8s steps(2) infinite}
-@keyframes bwarn{50%{opacity:.55}}
-.bovart{margin:16px auto 12px;width:100%;aspect-ratio:5/4;border-radius:16px;overflow:hidden;border:2px solid var(--tom);box-shadow:0 0 40px rgba(255,45,85,.6);animation:bshake 2.4s ease-in-out infinite}
-.bovart img,.bovart svg{width:100%;height:100%;object-fit:cover;display:block}
-@keyframes bshake{0%,86%,100%{transform:none}88%{transform:translateX(-5px) rotate(-1deg)}92%{transform:translateX(5px) rotate(1deg)}96%{transform:translateX(-3px)}}
-#bovname{display:block;font:800 28px/1.1 Archivo,sans-serif}
-.bovhp{height:14px;border-radius:8px;background:#2a1018;margin:12px 0 6px;overflow:hidden;border:1px solid #5a1a2a}.bovhp i{display:block;height:100%;background:var(--tom)}
-#bovhpt{margin:0;font-weight:700}.bovtxt{margin:8px 0 16px;color:#d8c9d0;font-size:15px}
-#bovgo{background:var(--tom)!important;color:#fff!important;border:0}
-.bovbt{display:grid;gap:8px}.bovbt button{min-height:48px;font-size:16px}
-@media (prefers-reduced-motion:reduce){.bossbar,.bovart,.bovwarn,#bossov{animation:none}}
+.bossbar{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;margin-top:14px;padding:10px 14px 10px 10px;text-align:left;color:var(--ink);background:linear-gradient(135deg,#1c0610,#0c0b11 60%);border:1px solid rgba(255,45,85,.45);border-radius:18px;box-shadow:0 0 0 1px rgba(255,45,85,.08) inset,0 8px 28px rgba(255,45,85,.18);overflow:hidden}
+.bossbar::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang,0deg),transparent 0 70%,#ff2d55 80%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:bspin 3.5s linear infinite;pointer-events:none}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes bspin{to{--ang:360deg}}
+.bossbar.dead{background:var(--card);border-color:var(--line);box-shadow:none}.bossbar.dead::before{display:none}
+.bossbar .ba{width:64px;height:64px;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 0 18px rgba(255,45,85,.35)}.bossbar.dead .ba{filter:grayscale(1) brightness(.6);box-shadow:none}
+.bossbar .ba img,.bossbar .ba svg{width:100%;height:100%;object-fit:cover;display:block}
+.bossbar small{display:flex;align-items:center;gap:6px;color:#ff5c7c;font-weight:700;font-size:11px;letter-spacing:.12em}.bossbar small i{width:6px;height:6px;border-radius:50%;background:#ff2d55;box-shadow:0 0 8px #ff2d55;animation:bdot 1.2s ease-in-out infinite}.bossbar.dead small{color:var(--mut)}.bossbar.dead small i{display:none}
+@keyframes bdot{50%{opacity:.3}}
+.bossbar b{display:block;font:800 17px/1.2 Archivo,sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bossbar .bh{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.bossbar .bh i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff2d55,#ff6b81);box-shadow:0 0 10px rgba(255,45,85,.7)}
+.bossbar .bn{font:700 13px/1.2 Archivo,sans-serif;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}.bossbar .bn b{font-size:15px;color:var(--ink);margin:0}
+#bossov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);perspective:900px;animation:bovfade .3s ease-out}
+#bossov[hidden]{display:none!important}#bossov.out{animation:bovfade .2s ease-in reverse forwards}
+#bovfx{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+@keyframes bovfade{from{opacity:0}}
+.bovc{position:relative;width:min(400px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:#0b0a10;border:1px solid rgba(255,45,85,.35);border-radius:24px;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 30px 80px rgba(0,0,0,.7),0 0 60px rgba(255,45,85,.25);transform-origin:50% 0;animation:bovin .55s cubic-bezier(.2,.9,.25,1.15)}
+#bossov.out .bovc{animation:bovout .2s ease-in forwards}
+@keyframes bovin{from{opacity:0;transform:rotateX(-28deg) scale(.86) translateY(30px)}}
+@keyframes bovout{to{opacity:0;transform:rotateX(12deg) scale(.94) translateY(12px)}}
+.bovimg{position:relative;aspect-ratio:5/4;overflow:hidden;border-radius:24px 24px 0 0}
+.bovart{position:absolute;inset:0;animation:bfloat 6s ease-in-out infinite}.bovart img,.bovart svg{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes bfloat{50%{transform:scale(1.05) translateY(-4px)}}
+.bovimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,16,0) 45%,rgba(11,10,16,.75) 75%,#0b0a10),radial-gradient(circle at 50% 30%,transparent 40%,rgba(120,0,25,.35));pointer-events:none}
+.bovchip{position:absolute;z-index:2;top:14px;left:14px;display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(255,45,85,.16);border:1px solid rgba(255,45,85,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:800 11px/1 Archivo,sans-serif;letter-spacing:.16em;color:#ff8fa3}
+.bovchip i{width:7px;height:7px;border-radius:50%;background:#ff2d55;box-shadow:0 0 10px #ff2d55;animation:bdot 1s ease-in-out infinite}
+.bovclose{position:absolute;z-index:2;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.15);font-size:22px;line-height:1}
+.bovtitle{position:absolute;z-index:2;left:20px;right:20px;bottom:10px}
+.bovtitle small{display:block;font:700 11px/1 Archivo,sans-serif;letter-spacing:.16em;color:#ff8fa3}
+#bovname{display:block;margin-top:6px;font:900 30px/1.05 Archivo,sans-serif;letter-spacing:-.01em;text-shadow:0 2px 20px rgba(0,0,0,.8)}
+.bovbody{padding:14px 20px 20px}
+.bovhpl{display:flex;justify-content:space-between;font:700 12px/1 Archivo,sans-serif;letter-spacing:.08em;color:#9895a6;text-transform:uppercase}#bovhpt{color:#fff;font-variant-numeric:tabular-nums;letter-spacing:0}
+.bovhp{position:relative;height:12px;border-radius:8px;background:rgba(255,255,255,.07);margin:8px 0 16px;overflow:hidden}
+.bovhp i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#c8102e,#ff2d55 60%,#ff7a90);box-shadow:0 0 14px rgba(255,45,85,.8);transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.bovhp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.55) calc(10% - 2px) 10%)}
+.bovst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bovst div{padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);text-align:center}
+.bovst b{display:block;font:800 22px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}.bovst span{display:block;margin-top:5px;font-size:11px;line-height:1.2;color:#9895a6}
+.bovtxt{margin:14px 0 16px;color:#c9c5d3;font-size:14px;line-height:1.45}
+.bovbt{display:grid;gap:8px}.bovbt button{min-height:50px;font-size:16px;border-radius:14px}
+#bovgo{background:linear-gradient(180deg,#ff3b62,#d4113a)!important;color:#fff!important;border:0;font-weight:800;letter-spacing:.02em;box-shadow:0 8px 24px rgba(255,45,85,.45),0 0 0 1px rgba(255,255,255,.12) inset}
+#bovx{background:transparent;color:#9895a6;border:0}
+@media (prefers-reduced-motion:reduce){.bossbar::before,.bovart,.bovc,#bossov,.bovchip i,.bossbar small i{animation:none}#bovfx{display:none}}
 #celeb{position:fixed;inset:0;background:rgba(10,8,4,.82);z-index:20;display:grid;place-items:center;text-align:center;color:#fff}
 #celeb b{display:block;font:800 72px/1 Archivo,sans-serif;color:#ff9600}#celeb p{margin:6px 0;font-size:20px;font-weight:700}#celeb .mut{color:#ffd9a8;font-size:15px}
 #celeb svg{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
@@ -461,7 +483,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 </nav>
 <div id="hitfx"></div>
 <div id="celeb" hidden></div>
-<div id="bossov" hidden role="dialog" aria-modal="true" aria-labelledby="bovname"><div class="bovc"><div class="bovwarn">⚠ PERIGO · CHEFÃO DA SEMANA</div><div class="bovart" id="bovart"></div><b id="bovname"></b><div class="bovhp"><i id="bovhp"></i></div><p id="bovhpt"></p><p class="bovtxt" id="bovtxt"></p><div class="bovbt"><button class="hot" id="bovgo">Lutar agora</button><button class="gh" id="bovx">Depois</button></div></div></div>
+<div id="bossov" hidden role="dialog" aria-modal="true" aria-labelledby="bovname"><canvas id="bovfx" aria-hidden="true"></canvas><div class="bovc" id="bovc"><div class="bovimg"><div class="bovart" id="bovart"></div><span class="bovchip"><i></i>PERIGO</span><button class="bovclose" id="bovclose" aria-label="Fechar">×</button><div class="bovtitle"><small id="bovsub">CHEFÃO DA SEMANA</small><b id="bovname"></b></div></div><div class="bovbody"><div class="bovhpl"><span>Vida</span><span id="bovhpt"></span></div><div class="bovhp"><i id="bovhp"></i></div><div class="bovst"><div><b id="bovd"></b><span>dias pra derrubar</span></div><div><b id="bovdmg"></b><span>dano causado</span></div><div><b id="bovcr"></b><span>críticos</span></div></div><p class="bovtxt" id="bovtxt"></p><div class="bovbt"><button id="bovgo">Lutar agora</button><button class="gh" id="bovx">Depois</button></div></div></div></div>
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo">Desfazer</button></div>
 
 <style id="oled">
@@ -1202,17 +1224,37 @@ function pushState(){clearTimeout(stT);stT=setTimeout(async()=>{try{mmemo={};
 }catch(e){}},800)}
 function curBoss(){try{const bs=bosses();return bs[bs.length-1]||null}catch(e){return null}}
 function bossImg(el,cb){el.innerHTML=bossSvg(cb.b[1],cb.dead);const src=`img/boss-${cb.i%BOSSES.length+1}.jpg`;if(IMGMISS.has(src))return;const im=new Image();im.alt=cb.b[0];im.onload=()=>{el.innerHTML='';el.append(im)};im.onerror=()=>IMGMISS.add(src);im.src=src}
-function renderBossBar(){const cb=curBoss(),el=$('bossbar');if(!cb){el.hidden=true;return}el.hidden=false;const left=Math.max(0,cb.hp-cb.dmg);
-  el.className='bossbar'+(cb.dead?' dead':'');el.innerHTML=`<span class="ba"></span><span><small>${cb.dead?'CHEFÃO DERROTADO':'⚠ CHEFÃO DA SEMANA'}</small><b>${esc(cb.b[0])}</b><span class="bh"><i style="width:${left/cb.hp*100}%"></i></span></span>`;
-  el.setAttribute('aria-label',`${cb.b[0]}, vida ${nf(left)} de ${nf(cb.hp)}`);bossImg(el.querySelector('.ba'),cb)}
-function openBoss(){const cb=curBoss();if(!cb)return;const left=Math.max(0,cb.hp-cb.dmg),dow=(new Date().getDay()+6)%7,dias=7-dow;
-  bossImg($('bovart'),cb);$('bovname').textContent=cb.b[0]+(cb.deload?' (semana leve)':'');$('bovhp').style.width=`${left/cb.hp*100}%`;
-  $('bovhpt').textContent=cb.dead?'Derrotado! +50 moedas':`Vida: ${nf(left)} / ${nf(cb.hp)}`;
-  $('bovtxt').textContent=cb.dead?'Você venceu o chefão desta semana. Na segunda chega um mais forte.':cb.dmg>0?`Você já tirou ${nf(cb.dmg)}. Faltam ${dias} ${dias===1?'dia':'dias'} pra derrubar ele. Cada kg × rep é dano; passar do topo das reps é CRÍTICO ×2.`:`Ele chegou e ainda não levou nenhum golpe. Você tem ${dias} ${dias===1?'dia':'dias'}. Cada kg × rep do treino é dano.`;
-  $('bovgo').textContent=cb.dead?'Fechar':'Lutar agora';$('bovx').hidden=cb.dead;$('bossov').hidden=false;$('bovgo').focus()}
-$('bossbar').onclick=openBoss;$('bovx').onclick=()=>$('bossov').hidden=true;
-$('bovgo').onclick=()=>{$('bossov').hidden=true;if(!curBoss()?.dead)showTab('treino')};
-$('bossov').onclick=e=>{if(e.target.id==='bossov')$('bossov').hidden=true};
+const bossDays=()=>7-(new Date().getDay()+6)%7;
+function renderBossBar(){const cb=curBoss(),el=$('bossbar');if(!cb){el.hidden=true;return}el.hidden=false;const left=Math.max(0,cb.hp-cb.dmg),d=bossDays();
+  el.className='bossbar'+(cb.dead?' dead':'');el.innerHTML=`<span class="ba"></span><span style="min-width:0"><small><i></i>${cb.dead?'CHEFÃO DERROTADO':'CHEFÃO DA SEMANA'}</small><b>${esc(cb.b[0])}</b><span class="bh"><i style="width:${left/cb.hp*100}%"></i></span></span><span class="bn">${cb.dead?'<b>✓</b>':`<b>${nf(left)}</b>vida<br>${d} ${d===1?'dia':'dias'}`}</span>`;
+  el.setAttribute('aria-label',cb.dead?`${cb.b[0]} derrotado`:`${cb.b[0]}, vida ${nf(left)} de ${nf(cb.hp)}, ${d} dias`);bossImg(el.querySelector('.ba'),cb)}
+let fxRaf=0,fxGL=null,bovPrev=null;
+function bossFx(on){const c=$('bovfx');cancelAnimationFrame(fxRaf);if(!on||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(!fxGL){const gl=c.getContext('webgl',{premultipliedAlpha:false,antialias:false});if(!gl)return;
+    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);return x};const pr=gl.createProgram();
+    gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){vec2 uv=gl_FragCoord.xy/r.y;float s=t*.06;vec2 q=vec2(fbm(uv*1.6+s),fbm(uv*1.6+vec2(5.2,1.3)-s));float f=fbm(uv*1.4+q*1.8+vec2(0.,-t*.08));
+float v=1.-length(gl_FragCoord.xy/r-vec2(.5,.45))*1.25;vec3 c=mix(vec3(.02,0.,.01),vec3(.38,.02,.08),smoothstep(.3,.75,f));c=mix(c,vec3(.9,.12,.25),smoothstep(.62,.95,f)*.55);
+gl_FragColor=vec4(c*clamp(v+.35,0.,1.),1.);}`));
+    gl.linkProgram(pr);gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);fxGL={gl,r:gl.getUniformLocation(pr,'r'),t:gl.getUniformLocation(pr,'t')}}
+  const {gl}=fxGL,dpr=Math.min(devicePixelRatio||1,1.5),t0=performance.now();
+  const fr=()=>{if($('bossov').hidden||document.hidden)return;const w=Math.round(c.clientWidth*dpr*.5),h=Math.round(c.clientHeight*dpr*.5);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    gl.viewport(0,0,w,h);gl.uniform2f(fxGL.r,w,h);gl.uniform1f(fxGL.t,(performance.now()-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3);fxRaf=requestAnimationFrame(fr)};fr()}
+function openBoss(){const cb=curBoss();if(!cb)return;const left=Math.max(0,cb.hp-cb.dmg),d=bossDays();bovPrev=document.activeElement;
+  bossImg($('bovart'),cb);$('bovname').textContent=cb.b[0];$('bovsub').textContent=cb.dead?'DERROTADO':cb.deload?'CHEFÃO DA SEMANA · SEMANA LEVE':'CHEFÃO DA SEMANA';
+  $('bovhp').style.width='100%';$('bovhpt').textContent=`${nf(left)} / ${nf(cb.hp)}`;
+  $('bovd').textContent=cb.dead?'—':d;$('bovdmg').textContent=nf(cb.dmg);$('bovcr').textContent=cb.crit+cb.rec;
+  $('bovtxt').textContent=cb.dead?'Você derrubou o chefão desta semana. Na segunda chega um mais forte.':cb.dmg>0?'Cada kg × rep do treino tira vida dele. Passar do topo das reps é crítico ×2; bater recorde é ×3.':'Ainda não levou nenhum golpe. Cada kg × rep do treino tira vida dele. Passar do topo das reps é crítico ×2.';
+  $('bovgo').textContent=cb.dead?'Fechar':'Lutar agora';$('bovx').hidden=cb.dead;$('bossov').classList.remove('out');$('bossov').hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('bovhp').style.width=`${left/cb.hp*100}%`));bossFx(true);$('bovgo').focus({preventScroll:true})}
+function closeBoss(go){const o=$('bossov');if(o.hidden)return;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.classList.remove('out');bossFx(false);if(go&&!curBoss()?.dead)showTab('treino');else bovPrev?.focus?.()},200)}
+$('bossbar').onclick=openBoss;$('bovx').onclick=()=>closeBoss();$('bovclose').onclick=()=>closeBoss();$('bovgo').onclick=()=>closeBoss(true);
+$('bossov').onclick=e=>{if(e.target.id==='bossov'||e.target.id==='bovfx')closeBoss()};addEventListener('keydown',e=>{if(e.key==='Escape')closeBoss()});
 setTimeout(()=>{$('bossart').style.cursor='pointer';$('bossart').onclick=openBoss},0);
 function bossAuto(){const cb=curBoss();if(!cb||cb.dead)return;const k=LK+'-bossday',t=today();try{if(localStorage.getItem(k)===t)return;localStorage.setItem(k,t)}catch(e){}setTimeout(openBoss,700)}
 function renderAll(){try{renderBossBar()}catch(e){}renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
