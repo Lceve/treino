@@ -89,6 +89,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
     <div><h1 id="left">Faltam 3.000 kcal</h1><div class="mac" id="mac"></div></div>
    </div>
    <div class="tip" id="tip">Carregando…</div>
+   <button class="qchip" id="qchip"></button>
   </div>
  </header>
 
@@ -230,6 +231,84 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .pr span:last-child{text-align:right;font-weight:700}
 </style>
+<!-- ================= HERÓI ================= -->
+<style>
+.sys{--sy:#0b1630;--sl:#38d6ff;--sx:#9fe9ff;background:var(--sy);color:#e6f6ff;padding:calc(18px + env(safe-area-inset-top)) 0 24px}
+.sys .mut{color:#8fb3c9}
+.hcard{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.hfig{aspect-ratio:3/4;border-radius:16px;border:1.5px solid var(--sl);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--aura) 45%,transparent),transparent 70%);display:grid;place-items:center}
+.hfig svg{width:80%}
+.rk{display:inline-grid;place-items:center;width:52px;height:52px;border:2px solid var(--aura);border-radius:12px;font:800 30px Archivo,sans-serif;color:var(--aura);box-shadow:0 0 18px color-mix(in srgb,var(--aura) 60%,transparent)}
+.xpb{height:10px;border-radius:6px;background:#1d2b4d;overflow:hidden;margin-top:6px}.xpb i{display:block;height:100%;background:var(--sl)}
+.win{border:1.5px solid var(--sl);border-radius:16px;padding:14px;background:#0f1d3d;margin-top:16px}
+.win h3{margin:0 0 10px;font:800 15px Archivo,sans-serif;letter-spacing:.02em;color:var(--sx)}
+.ms{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #1d2b4d}
+.ms:first-of-type{border-top:0}
+.ms .ok{width:20px;height:20px;border-radius:6px;border:2px solid var(--sl)}.ms.dn .ok{background:var(--sl)}
+.ms.dn b{color:var(--sx)}
+.ms .xpb{height:6px}
+.pen{border-color:#ff5a5a;background:#2a0f16}.pen h3{color:#ff8a8a}
+.ex2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.ex2 .st{display:flex;gap:6px;align-items:center}.ex2 .st button{min-height:38px;padding:0 10px;background:#1d2b4d;color:#e6f6ff}
+.ex2 .st b{min-width:64px;text-align:center}
+.attr{display:grid;grid-template-columns:48px minmax(0,1fr) 36px;gap:10px;align-items:center;margin-top:8px}
+.attr b{font:800 15px Archivo,sans-serif;color:var(--sx)}.attr span:last-child{text-align:right;font-weight:700}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px}
+.days7 i{display:block;height:28px;border-radius:8px;margin-top:4px;background:#1d2b4d}.days7 i.ok{background:var(--sl)}.days7 i.x{background:#ff5a5a}
+.sys input,.sys select{background:#0b1630;border-color:#1d2b4d;color:#e6f6ff}
+.sys button.gh{border-color:#1d2b4d;color:#e6f6ff}
+.hb{background:var(--sl);color:#0b1630}
+.qchip{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;background:#0b1630;color:#e6f6ff;border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px;width:100%;text-align:left;min-height:48px}
+.qchip b{color:#38d6ff}
+</style>
+<div id="t-heroi" class="tab sys" hidden style="min-height:100vh">
+ <div class="w">
+  <div class="hcard">
+   <div class="hfig" id="hfig"></div>
+   <div>
+    <div class="row" style="gap:12px"><span class="rk" id="hrank">E</span><div><h1 id="hname" style="font-size:30px">Herói</h1><span class="mut" id="hcls"></span></div></div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:14px"><b id="hlvl">Nível 1</b><span class="mut" id="hxp"></span></div>
+    <div class="xpb"><i id="hxpb"></i></div>
+    <div class="mut" id="hstreak" style="margin-top:6px"></div>
+   </div>
+  </div>
+
+  <div class="win pen" id="penwin" hidden><h3>PENALIDADE</h3><p style="margin:0 0 6px" id="pentxt"></p><div id="penex"></div></div>
+
+  <div class="win"><h3>MISSÕES DIÁRIAS · <span id="mcount"></span></h3><div id="mlist"></div><p class="mut" style="margin:10px 0 0" id="mrule"></p></div>
+
+  <div class="win" id="corpowin" hidden><h3>MISSÃO DE CORPO</h3><p class="mut" style="margin:0" id="corpotxt"></p><div id="corpoex"></div></div>
+
+  <div class="win"><h3>ATRIBUTOS</h3><div id="attrs"></div></div>
+
+  <div class="win"><h3>ÚLTIMOS 7 DIAS</h3><div class="days7" id="d7"></div></div>
+
+  <div class="win">
+   <h3>TESTE DE NÍVEL</h3>
+   <p class="mut" style="margin:0 0 8px">Uma vez por mês, faça o máximo que conseguir até a falha e registre aqui. As missões se ajustam ao seu nível.</p>
+   <div class="g4">
+    <div><label for="tf">Flexões</label><input id="tf" inputmode="numeric"></div>
+    <div><label for="ta">Agach.</label><input id="ta" inputmode="numeric"></div>
+    <div><label for="tb">Abdom.</label><input id="tb" inputmode="numeric"></div>
+    <div><label for="tr">Corrida min</label><input id="tr" inputmode="numeric"></div>
+   </div>
+   <p class="mut" style="margin:6px 0 8px">Corrida: quantos minutos você corre sem parar, num ritmo em que ainda dá pra falar.</p>
+   <button class="hb" id="tsave">Registrar teste</button>
+   <p class="mut" id="tlast" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="win">
+   <h3>PERSONAGEM</h3>
+   <div class="g3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div><label for="hn">Nome do herói</label><input id="hn" maxlength="24"></div>
+    <div><label for="hc">Classe</label><select id="hc"><option>Guerreiro</option><option>Assassino</option><option>Tanque</option><option>Monge</option></select></div>
+   </div>
+   <button class="hb" id="hsave" style="margin-top:10px">Salvar</button>
+  </div>
+  <div style="height:30px"></div>
+ </div>
+</div>
+
 <div id="t-prog" class="tab" hidden>
  <header class="kb"><div class="w">
   <h1>Progresso</h1>
@@ -299,7 +378,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 
 <!-- ================= NAV / TIMER / TOAST ================= -->
 <style>
-.bnav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:8}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:8}
 .bnav button{background:none;color:var(--mut);border-radius:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;min-height:64px;padding:4px 0}
 .bnav button[aria-current=page]{color:var(--tom)}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -310,6 +389,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 <nav class="bnav">
  <button data-tab="hoje" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>Hoje</button>
  <button data-tab="treino"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Treino</button>
+ <button data-tab="heroi"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Herói</button>
  <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg>Progresso</button>
  <button data-tab="mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</button>
 </nav>
@@ -429,7 +509,7 @@ const closed=new Set();let act=null,saveT=null,restEnd=0,restI=null,actx=null,el
 
 /* ---------------- armazenamento ---------------- */
 const LK='diario-hipertrofia-v2';
-let local={food:{},body:{},workouts:{},days:{},settings:{},plan:{}};
+let local={food:{},body:{},workouts:{},days:{},settings:{},plan:{},tests:{}};
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o)local=Object.assign(local,o)}catch(e){};fromLocal()}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(local))}catch(e){}}
 function fromLocal(){food=Object.values(local.food);body=Object.values(local.body);works=Object.values(local.workouts);daysDoc={...local.days};settings=local.settings.main||null;plan=local.plan.main||null}
@@ -670,16 +750,104 @@ function summary(){
   return L.join('\n');
 }
 
-function renderAll(){renderHoje();renderChips();renderTreino();renderProg();renderMais()}
+/* ================= HERÓI / RPG ================= */
+const BASE={flex:25,agach:45,abd:25,run:0,base:true};
+const CLS={Guerreiro:'Força acima de tudo. Bônus de XP em séries pesadas.',Assassino:'Rápido e constante. Bônus de XP em sequências.',Tanque:'Aguenta tudo. Bônus de XP em dieta e água.',Monge:'Disciplina total. Bônus de XP em sono e missões de corpo.'};
+const RANKS=[['E',1,'#9aa7b8'],['D',10,'#5fd38f'],['C',20,'#38d6ff'],['B',35,'#7b8cff'],['A',50,'#ff9f43'],['S',70,'#ff4d6d']];
+const heroCfg=()=>({name:'Herói',cls:'Guerreiro',start:'2026-12-14',...(((local.settings||{}).main||{}).hero||{})});
+const lastTest=()=>{const t=Object.values(local.tests||{}).sort((a,b)=>a.ts-b.ts).pop();return t?{...BASE,...t,base:false}:BASE};
+const corpoT=T=>({flex:3*Math.round(T.flex*.6),agach:3*Math.round(T.agach*.6),abd:3*Math.round(T.abd*.6),run:T.run>0?Math.max(5,Math.round(T.run*.7)):10});
+const penT=T=>({flex:Math.round(T.flex*1.2),agach:Math.round(T.agach*1.2),abd:Math.round(T.abd*1.2)});
+const EXN={flex:'Flexões',agach:'Agachamentos',abd:'Abdominais',run:'Corrida (min)'};
+let mmemo={};
+function failedDay(d){if(d<heroCfg().start||d>=today())return false;const L=missions(d);return L.some(m=>m.cur<m.goal)}
+function missions(d){
+  if(mmemo[d])return mmemo[d];
+  const g=G(),dd=daysDoc[d]||{},s=sum(foodsOn(d)),dow=pd(d).getDay(),sc=SCHED(),T=lastTest(),L=[];
+  L.push({id:'prot',t:`Proteína: ${nf(g.p)} g`,cur:s.p,goal:g.p,u:'g'});
+  L.push({id:'kcal',t:`Calorias: ${nf(g.kcal*.9)}+ kcal`,cur:s.kcal,goal:Math.round(g.kcal*.9),u:'kcal'});
+  L.push({id:'agua',t:`Água: ${nf(g.water/1000,1)} L`,cur:(dd.water||0)*250,goal:g.water,u:'ml'});
+  L.push({id:'sono',t:'Dormir 7h ou mais',cur:+(sleepMin(dd.sleep)/60).toFixed(1),goal:7,u:'h'});
+  if(sc[dow]){const did=works.some(w=>w.done&&w.date===d);L.push({id:'treino',t:`Treino ${sc[dow]} (${(P().days.find(x=>x.id===sc[dow])||{}).name||''})`,cur:did?1:0,goal:1,bool:true})}
+  if(dow===3){const c=corpoT(T),dn=dd.corpo||{},parts=['flex','agach','abd','run'];const got=parts.reduce((a,k)=>a+Math.min(1,(dn[k]||0)/c[k]),0);
+    L.push({id:'corpo',t:'Missão de corpo',cur:+got.toFixed(2),goal:4,frac:true,tgt:c,dn})}
+  const prev=ymd(addD(pd(d),-1));
+  if(d>heroCfg().start&&failedDay(prev)){const p=penT(T),dn=dd.pen||{},got=['flex','agach','abd'].reduce((a,k)=>a+Math.min(1,(dn[k]||0)/p[k]),0);
+    L.push({id:'pen',t:'Penalidade de ontem',cur:+got.toFixed(2),goal:3,frac:true,tgt:p,dn,pen:true})}
+  return mmemo[d]=L;
+}
+function heroStats(){
+  const cfg=heroCfg(),bonus=k=>({Guerreiro:k==='sets'?1.5:1,Assassino:k==='streak'?1.5:1,Tanque:(k==='prot'||k==='kcal'||k==='agua')?1.5:1,Monge:(k==='sono'||k==='corpo')?1.5:1}[cfg.cls]||1);
+  let xp=0,streak=0,hist=[],perfect=0,days=0;
+  for(let d=cfg.start;d<=today();d=ymd(addD(pd(d),1))){
+    const L=missions(d),done=L.filter(m=>m.cur>=m.goal),all=done.length===L.length;
+    for(const m of done)xp+=(m.pen?0:40)*bonus(m.id);
+    for(const w of works.filter(w=>w.done&&w.date===d)){xp+=80;xp+=(w.ex||[]).reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)*2*bonus('sets')}
+    if(all){xp+=60;streak++;xp+=Math.min(streak,10)*5*bonus('streak')}
+    if(d<today()){days++;if(all)perfect++;else{xp-=(L.length-done.length)*25;if(L.some(m=>m.pen&&m.cur<m.goal))xp-=100;streak=0}}
+    xp=Math.max(0,xp);hist.push({d,L,all,past:d<today()});
+  }
+  let lvl=1,rest=xp;const need=l=>100+50*l;while(rest>=need(lvl)){rest-=need(lvl);lvl++}
+  const rk=[...RANKS].reverse().find(r=>lvl>=r[1]);
+  return{xp,lvl,rest,need:need(lvl),rk,streak,hist,pct:days?perfect/days:0};
+}
+function attrs(st){
+  const bw=([...body].sort((a,b)=>a.date<b.date?-1:1).pop()||{}).kg||68.5,T=lastTest();
+  const best=re=>{let v=0;for(const w of doneW())for(const e of w.ex||[])if(re.test(norm(e.n)))for(const s of e.sets)if(s.done&&num(s.kg)>0&&num(s.r)>0)v=Math.max(v,e1rm(num(s.kg),num(s.r)));return v};
+  const FOR=Math.round(10+30*best(/supino/)/bw+25*best(/agachamento|leg press/)/bw*.6+20*best(/terra|stiff/)/bw);
+  const RES=Math.round(T.flex*.8+T.agach*.4+T.abd*.6+T.run*1);
+  const sls=[],ws=[];for(let i=1;i<=7;i++){const dd=daysDoc[ymd(addD(new Date(),-i))]||{};const m=sleepMin(dd.sleep);if(m)sls.push(m);ws.push(Math.min(1,(dd.water||0)*250/G().water))}
+  const VIT=Math.round((sls.length?Math.min(1,sls.reduce((a,b)=>a+b,0)/sls.length/480):0)*50+ws.reduce((a,b)=>a+b,0)/7*50);
+  const DIS=Math.round(st.pct*100);
+  return[['FOR',FOR,'Força: seus recordes no supino, agachamento e terra'],['RES',RES,'Resistência: flexões, agachamentos, abdominais e corrida'],['VIT',VIT,'Vitalidade: sono e água da última semana'],['DIS',DIS,'Disciplina: % de dias com todas as missões']];
+}
+function heroSvg(col,lvl){
+  const w=Math.min(1,lvl/70),sh=34+w*14,arm=9+w*5,leg=10+w*4;
+  return `<svg viewBox="0 0 100 130" fill="${col}"><circle cx="50" cy="18" r="11"/><path d="M${50-sh/2} 34 Q50 ${28} ${50+sh/2} 34 L${50+sh/2-6} 78 L${50-sh/2+6} 78 Z"/><rect x="${50-sh/2-arm+2}" y="36" width="${arm}" height="40" rx="${arm/2}"/><rect x="${50+sh/2-2}" y="36" width="${arm}" height="40" rx="${arm/2}"/><rect x="${50-leg-2}" y="78" width="${leg}" height="48" rx="${leg/2}"/><rect x="52" y="78" width="${leg}" height="48" rx="${leg/2}"/></svg>`;
+}
+function exRows(kind,m){return Object.keys(m.tgt).map(k=>`<div class="ex2"><span>${EXN[k]} <span class="mut">${nf(m.dn[k]||0)}/${nf(m.tgt[k])}</span></span><span class="st"><button data-x="${kind}:${k}:-${k==='run'?1:5}">−${k==='run'?1:5}</button><b>${nf(m.dn[k]||0)}</b><button data-x="${kind}:${k}:${k==='run'?1:5}">+${k==='run'?1:5}</button><button data-x="${kind}:${k}:all">✓</button></span></div>`).join('')}
+function renderHeroi(){
+  mmemo={};const cfg=heroCfg(),st=heroStats(),T=lastTest(),L=missions(today()),done=L.filter(m=>m.cur>=m.goal).length;
+  $('t-heroi').style.setProperty('--aura',st.rk[2]);
+  $('hfig').innerHTML=heroSvg(st.rk[2],st.lvl);$('hrank').textContent=st.rk[0];$('hname').textContent=cfg.name;$('hcls').textContent=`${cfg.cls} · ${CLS[cfg.cls]||''}`;
+  $('hlvl').textContent=`Nível ${st.lvl}`;$('hxp').textContent=`${nf(st.rest)}/${nf(st.need)} XP`;$('hxpb').style.width=`${st.rest/st.need*100}%`;
+  const nx=RANKS.find(r=>r[1]>st.lvl);$('hstreak').textContent=`Sequência: ${st.streak} ${st.streak===1?'dia':'dias'} perfeitos${nx?` · rank ${nx[0]} no nível ${nx[1]}`:' · rank máximo'}`;
+  $('mcount').textContent=`${done}/${L.length}`;
+  $('mlist').innerHTML=L.filter(m=>m.id!=='pen'&&m.id!=='corpo').map(m=>`<div class="ms ${m.cur>=m.goal?'dn':''}"><span class="ok"></span><div><b>${esc(m.t)}</b><div class="xpb"><i style="width:${Math.min(100,m.cur/m.goal*100)}%"></i></div></div><span class="mut">${m.bool?(m.cur?'feito':'pendente'):nf(m.cur,m.u==='h'?1:0)+'/'+nf(m.goal,m.u==='h'?0:0)+' '+m.u}</span></div>`).join('')+
+    L.filter(m=>m.id==='corpo'||m.id==='pen').map(m=>`<div class="ms ${m.cur>=m.goal?'dn':''}"><span class="ok"></span><div><b>${esc(m.t)}</b><div class="xpb"><i style="width:${m.cur/m.goal*100}%"></i></div></div><span class="mut">${nf(m.cur/m.goal*100)}%</span></div>`).join('');
+  $('mrule').textContent=`Cada missão vale 40 XP e completar todas dá bônus. O que não for cumprido até meia-noite tira 25 XP e gera uma penalidade amanhã.`;
+  const pen=L.find(m=>m.id==='pen');$('penwin').hidden=!pen;
+  if(pen){$('pentxt').textContent=pen.cur>=pen.goal?'Penalidade cumprida. Não falhe de novo.':'Você não cumpriu todas as missões de ontem. Faça isto hoje, em quantas séries quiser, ou perde 100 XP e a sequência.';$('penex').innerHTML=exRows('pen',pen)}
+  const cp=L.find(m=>m.id==='corpo');$('corpowin').hidden=!cp;
+  if(cp){$('corpotxt').textContent=`Quarta é dia de corpo: 3 séries de cada${T.run?'':' e um trote leve (se cansar, caminhe e volte a correr)'}. Metas calculadas a partir do seu último teste.`;$('corpoex').innerHTML=exRows('corpo',cp)}
+  $('attrs').innerHTML=attrs(st).map(([k,v,why])=>`<div class="attr" title="${esc(why)}"><b>${k}</b><div class="xpb"><i style="width:${Math.min(100,v)}%"></i></div><span>${v}</span></div><div class="mut" style="font-size:12px;margin-left:58px">${esc(why)}</div>`).join('');
+  const h7=st.hist.slice(-7);
+  $('d7').innerHTML=Array.from({length:7},(_,i)=>{const d=ymd(addD(new Date(),i-6)),h=h7.find(x=>x.d===d),x=pd(d);return `<div>${DOW[x.getDay()]}<i class="${h?(h.all?'ok':h.past?'x':''):''}"></i></div>`}).join('');
+  for(const[id,k]of[['tf','flex'],['ta','agach'],['tb','abd'],['tr','run']])if(document.activeElement!==$(id))$(id).placeholder=T[k]||'?';
+  $('tlast').textContent=T.base?'Usando os números que você me passou: 25 flexões, 45 agachamentos e 25 abdominais. Corrida ainda sem teste.':`Último teste: ${dayLabel(T.date).toLowerCase()} · ${T.flex} flexões, ${T.agach} agachamentos, ${T.abd} abdominais, ${T.run||'?'} min de corrida`;
+  if(document.activeElement!==$('hn'))$('hn').value=cfg.name;$('hc').value=cfg.cls;
+  // chip na aba Hoje
+  $('qchip').innerHTML=`<span>Missões de hoje <b>${done}/${L.length}</b>${pen&&pen.cur<pen.goal?' · <b style="color:#ff8a8a">penalidade ativa</b>':''}</span><span>Nv ${st.lvl} · Rank <b>${st.rk[0]}</b> ›</span>`;
+}
+$('t-heroi').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const[kind,k,v]=b.dataset.x.split(':'),d=today(),o={...(daysDoc[d]||{})},cur={...(o[kind]||{})};
+  const m=missions(d).find(x=>x.id===kind);cur[k]=v==='all'?m.tgt[k]:Math.max(0,(cur[k]||0)+Number(v));o[kind]=cur;daysDoc[d]=o;renderHeroi();saveDay(d);
+  if(v==='all'||cur[k]>=m.tgt[k])toast(`${EXN[k]}: feito!`)});
+$('tsave').onclick=async()=>{const o={id:rid(),date:today(),ts:Date.now()};let n=0;for(const[id,k]of[['tf','flex'],['ta','agach'],['tb','abd'],['tr','run']]){const v=num($(id).value);if(v>0){o[k]=Math.round(v);n++}$(id).value=''}
+  if(!n){toast('Preencha pelo menos um valor');return}const T=lastTest();for(const k of['flex','agach','abd','run'])if(o[k]===undefined)o[k]=T[k];await put('tests',o.id,o);toast('Teste registrado. Missões ajustadas.')};
+$('hsave').onclick=async()=>{const s={...(local.settings.main||DEF)};s.hero={...heroCfg(),name:$('hn').value.trim()||'Herói',cls:$('hc').value};
+  await put('settings','main',s);toast('Personagem salvo')};
+$('qchip').onclick=()=>showTab('heroi');
+
+function renderAll(){renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi()}
 
 /* ================= EVENTOS ================= */
-function showTab(t){document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));scrollTo(0,0);if(t==='prog')renderProg();if(t==='mais')renderMais()}
+function showTab(t){document.body.style.background=t==='heroi'?'#0b1630':'';document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));scrollTo(0,0);if(t==='prog')renderProg();if(t==='mais')renderMais();if(t==='heroi')renderHeroi()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('prev').onclick=()=>{const d=ymd(addD(pd(day),-1));if(d>=ymd(addD(new Date(),-120))){day=d;renderHoje()}};
 $('next').onclick=()=>{const d=ymd(addD(pd(day),1));if(d<=today()){day=d;renderHoje()}};
 // água/hábitos
 let dayT=null;
-function saveDay(d){clearTimeout(dayT);dayT=setTimeout(async()=>{await put('days',d,{...daysDoc[d],date:d});dayT=null},600)}
+function saveDay(d){try{renderHeroi()}catch(e){}clearTimeout(dayT);dayT=setTimeout(async()=>{await put('days',d,{...daysDoc[d],date:d});dayT=null},600)}
 function bumpWater(n){const d=day,o={...(daysDoc[d]||{})};o.water=Math.max(0,(o.water||0)+n);daysDoc[d]=o;renderHoje();saveDay(d)}
 $('wplus').onclick=()=>bumpWater(1);$('wminus').onclick=()=>bumpWater(-1);
 for(const id of['sa','sb'])$(id).addEventListener('change',()=>{const d=day,o={...(daysDoc[d]||{})};o.sleep={a:$('sa').value,b:$('sb').value};daysDoc[d]=o;renderHoje();saveDay(d)});
@@ -784,7 +952,7 @@ $('addbody').onclick=async()=>{const kg=num($('bkg').value);if(!(kg>30&&kg<250))
 for(const id of['gk','gp','gf','gw'])$(id).oninput=()=>{$(id).dataset.dirty=1;renderMais()};
 $('savegoals').onclick=async()=>{const kcal=num($('gk').value),p=num($('gp').value),f=num($('gf').value),w=num($('gw').value);
   if(!(kcal>=1000&&p>0&&f>0&&w>0)){toast('Confira os valores');return}for(const id of['gk','gp','gf','gw'])delete $(id).dataset.dirty;
-  await put('settings','main',{kcal:Math.round(kcal),p:Math.round(p),f:Math.round(f),water:Math.round(w)});toast('Metas salvas')};
+  await put('settings','main',{...(settings||{}),kcal:Math.round(kcal),p:Math.round(p),f:Math.round(f),water:Math.round(w)});toast('Metas salvas')};
 $('copysum').onclick=async()=>{try{await navigator.clipboard.writeText($('sum').value);toast('Resumo copiado')}catch(e){$('sum').select();toast('Selecione e copie manualmente')}};
 
 /* ---- push ---- */
@@ -806,7 +974,7 @@ $('exp').onclick=()=>{const b=new Blob([JSON.stringify({app:'treino',v:1,em:new 
 $('imp').onchange=async()=>{const f=$('imp').files[0];if(!f)return;try{const o=JSON.parse(await f.text());const d=o.dados||o;if(!d||typeof d.food!=='object')throw 0;
   for(const c of Object.keys(local))local[c]={...local[c],...(d[c]||{})};saveLocal();fromLocal();renderAll();toast('Backup restaurado')}catch(e){toast('Arquivo de backup inválido')}$('imp').value=''};
 meal=defMeal();loadLocal();renderMeals();renderAll();
-{const u=new URLSearchParams(location.search);if(u.has('agua')){day=today();bumpWater(1);toast('+1 copo de água');history.replaceState(null,'',location.pathname)}}
+{const u=new URLSearchParams(location.search);if(u.get('tab')){showTab(u.get('tab'));history.replaceState(null,'',location.pathname)}if(u.has('agua')){day=today();bumpWater(1);toast('+1 copo de água');history.replaceState(null,'',location.pathname)}}
 {const open=works.find(w=>!w.done&&Date.now()-w.ts<6*3600e3);if(open){act=JSON.parse(JSON.stringify(open));renderTreino();wake()}}
 let bk='';try{bk=localStorage.getItem(LK+'-bk')||''}catch(e){}
 $('where').textContent=bk?`Último backup: ${dayLabel(bk).toLowerCase()}.`:'Você ainda não fez nenhum backup.';

@@ -1,4 +1,4 @@
-const CACHE = 'treino-v3';
+const CACHE = 'treino-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -48,13 +48,15 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Hora da água 💧', {
     body: d.body || 'Bebe um copo agora.',
-    icon: 'icon-192.png', badge: 'icon-192.png', tag: 'agua', renotify: true,
-    actions: [{ action: 'bebi', title: 'Bebi 1 copo' }]
+    icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tab ? 'missao' : 'agua', renotify: true,
+    data: { tab: d.tab || '' },
+    actions: d.tab ? [{ action: 'ver', title: 'Ver missões' }] : [{ action: 'bebi', title: 'Bebi 1 copo' }]
   }));
 });
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL(e.action === 'bebi' ? './?agua=1' : './', self.registration.scope).href;
+  const tab = (e.notification.data || {}).tab;
+  const url = new URL(e.action === 'bebi' ? './?agua=1' : tab ? './?tab=' + tab : './', self.registration.scope).href;
   e.waitUntil(clients.openWindow(url));
 });
