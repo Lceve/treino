@@ -1,6 +1,6 @@
-const CACHE = 'treino-v12';
+const CACHE = 'treino-v13';
 const STATE = 'treino-state';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -94,7 +94,7 @@ self.addEventListener('push', e => {
     const st = await getState();
     const m = d.kind ? compose(d.kind, st) : { title: d.title || 'Hora da água 💧', body: d.body || 'Bebe um copo agora.', water: !d.tab, tab: d.tab };
     await self.registration.showNotification(m.title, {
-      body: m.body, icon: 'icon-192.png', badge: 'icon-192.png',
+      body: m.body, icon: 'icon-192.png', badge: 'badge-96.png',
       tag: m.water || d.kind === 'agua' ? 'agua' : 'missao', renotify: !m.silent, silent: !!m.silent,
       requireInteraction: !!m.urgent,
       data: { tab: m.tab || '' },
