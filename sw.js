@@ -1,4 +1,4 @@
-const CACHE = 'treino-v14';
+const CACHE = 'treino-v15';
 const STATE = 'treino-state';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './trophy-192.png', './trophy-512.png', './badge-96.png'];
 
@@ -19,6 +19,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.pathname.endsWith('/state.json')) return;
+  // manifesto e ícones: sempre da rede primeiro, pra o ícone novo aparecer na instalação
+  if (url.origin === location.origin && /\.(webmanifest|png)$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r; }).catch(() => caches.match(req)));
+    return;
+  }
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
