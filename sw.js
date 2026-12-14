@@ -1,4 +1,5 @@
-const CACHE = 'treino-v10';
+const CACHE = 'treino-v11';
+const STATE = 'treino-state';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -8,7 +9,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== STATE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -17,8 +18,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
-  // Página: tenta a rede primeiro (pra pegar atualizações), cai no cache se estiver offline
+  if (url.pathname.endsWith('/state.json')) return;
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
@@ -27,8 +27,6 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-
-  // Arquivos do próprio site e fontes do Google: cache primeiro, atualiza em segundo plano
   if (url.origin === location.origin || url.host.endsWith('googleapis.com') || url.host.endsWith('gstatic.com')) {
     e.respondWith(
       caches.match(req).then(hit => {
@@ -42,16 +40,67 @@ self.addEventListener('fetch', e => {
   }
 });
 
-// Lembretes de água (enviados pelo GitHub Actions)
+/* ---------- notificações ---------- */
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const SCHED_FALLBACK = { 1: 'A (Superior A)', 2: 'B (Inferior A)', 4: 'C (Superior B)', 5: 'D (Inferior B)' };
+const fmtL = ml => (ml / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' L';
+
+async function getState() {
+  try { const c = await caches.open(STATE); const r = await c.match('state.json'); return r ? await r.json() : null; } catch (_) { return null; }
+}
+
+function compose(kind, st) {
+  const now = new Date(), today = ymd(now), yest = ymd(new Date(now.getTime() - 864e5)), dow = now.getDay();
+  const fresh = st && st.date === today, fromYest = st && st.date === yest;
+  const sched = (st && st.sched) || SCHED_FALLBACK;
+  const gym = sched[dow], corpo = dow === 3, weekend = dow === 0 || dow === 6;
+  const streak = st ? st.streak || 0 : 0;
+  const debtNow = fresh ? st.debt : (fromYest && st.hasReq && !st.allDone ? 'compensar o que faltou ontem: ' + st.missing.join(', ') : null);
+  const T = (title, body, extra = {}) => ({ title, body, ...extra });
+
+  if (kind === 'manha') {
+    const hoje = gym ? `Treino ${gym} às 19h` : corpo ? 'Missão de corpo às 19h' : 'Dia de descanso';
+    if (debtNow) return T('[SISTEMA] Dá pra compensar hoje', `Ontem ficou faltando. Faça hoje junto com o do dia e a ofensiva volta. Hoje: ${hoje}.`, { tab: 'heroi', urgent: true });
+    return T('[SISTEMA] Missões liberadas', `${hoje}. Bônus: proteína, água e sono.${streak ? ` Ofensiva: ${streak} dias.` : ''}`, { tab: 'heroi' });
+  }
+  if (kind === 'treino') {
+    if (weekend) return compose('agua', st);
+    if (fresh && st.trained && !st.debt) return T('Treino de hoje já feito ✓', 'Agora é comer bem e dormir cedo.', { silent: true, tab: 'heroi' });
+    if (debtNow) return T('Treino em dobro às 19h', `Hoje tem reposição: o treino do dia + o que faltou. Já está montado na aba Treino.`, { tab: 'treino', urgent: true });
+    if (corpo) return T('Missão de corpo às 19h', 'Flexões, agachamentos, abdominais e trote. 1 hora pra começar.', { tab: 'heroi' });
+    return T(`Treino ${gym || ''} às 19h`, 'Faltando 1 hora. Come algo leve agora (banana, pão) pra ter energia.', { tab: 'treino' });
+  }
+  if (kind === 'fim' || kind === 'ultima') {
+    const last = kind === 'ultima';
+    if (fresh && (st.allDone || !st.hasReq)) {
+      return last ? T('Hora de desacelerar 😴', 'Pra bater 7h de sono, deita até meia-noite. Registre o sono amanhã cedo.', { silent: true })
+                  : T('Missões cumpridas ✓', `Ofensiva garantida: ${streak} ${streak === 1 ? 'dia' : 'dias'}.`, { silent: true, tab: 'heroi' });
+    }
+    if (weekend && !debtNow) return last ? T('Hora de desacelerar 😴', 'Dorme cedo que segunda tem treino.', { silent: true }) : T('Descanso garantido', `Fim de semana conta pra ofensiva. Bate a proteína e a água.`, { silent: true, tab: 'hoje' });
+    const falta = fresh ? st.missing.map(x => x[0].toLowerCase() + x.slice(1)).join(' e ') : (gym ? `o treino ${gym}` : corpo ? 'a missão de corpo' : 'as missões');
+    return last ? T('[SISTEMA] Última chamada', `Falta ${falta}. Até meia-noite, senão vira penalidade amanhã e a ofensiva fica em risco.`, { tab: 'heroi', urgent: true })
+                : T('[SISTEMA] Missão incompleta', `Ainda falta ${falta}. Se não fizer hoje, amanhã você paga em dobro.`, { tab: 'heroi', urgent: true });
+  }
+  // água
+  if (fresh && st.water >= st.waterGoal) return T('Água em dia ✓', `${fmtL(st.water)} hoje. Mandou bem.`, { silent: true });
+  const prog = fresh ? ` Você está em ${fmtL(st.water)} de ${fmtL(st.waterGoal)}.` : '';
+  return T('Hora da água 💧', 'Bebe um copo agora.' + prog, { water: true });
+}
+
 self.addEventListener('push', e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Hora da água 💧', {
-    body: d.body || 'Bebe um copo agora.',
-    icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tab ? 'missao' : 'agua', renotify: true,
-    data: { tab: d.tab || '' },
-    actions: d.tab ? [{ action: 'ver', title: 'Ver missões' }] : [{ action: 'bebi', title: 'Bebi 1 copo' }]
-  }));
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
+  e.waitUntil((async () => {
+    const st = await getState();
+    const m = d.kind ? compose(d.kind, st) : { title: d.title || 'Hora da água 💧', body: d.body || 'Bebe um copo agora.', water: !d.tab, tab: d.tab };
+    await self.registration.showNotification(m.title, {
+      body: m.body, icon: 'icon-192.png', badge: 'icon-192.png',
+      tag: m.water || d.kind === 'agua' ? 'agua' : 'missao', renotify: !m.silent, silent: !!m.silent,
+      requireInteraction: !!m.urgent,
+      data: { tab: m.tab || '' },
+      actions: m.water ? [{ action: 'bebi', title: 'Bebi 1 copo' }] : m.tab ? [{ action: 'ver', title: 'Abrir' }] : []
+    });
+  })());
 });
 
 self.addEventListener('notificationclick', e => {

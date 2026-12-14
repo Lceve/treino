@@ -768,7 +768,7 @@ function saveAct(now){clearTimeout(saveT);const go=()=>{if(act)put('workouts',ac
 
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 function unwake(){try{wl&&wl.release()}catch(e){};wl=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&act)wake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(act)wake();renderAll()}});
 /* ---- timer de descanso ---- */
 function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
 function startRest(sec){
@@ -1097,7 +1097,18 @@ $('shop').addEventListener('click',async e=>{const b=e.target.closest('[data-buy
 $('radd').onclick=async()=>{const n=$('rname').value.trim(),c=Math.round(num($('rcost').value));if(!n||!(c>0)){toast('Preencha nome e custo');return}
   await put('settings','main',{...(settings||{}),rewards:[...rewards(),[n,c]]});$('rname').value='';$('rcost').value=''};
 
-function renderAll(){renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras()}
+/* ---- resumo do dia pras notificações (lido pelo service worker) ---- */
+let stT=null;
+function pushState(){clearTimeout(stT);stT=setTimeout(async()=>{try{mmemo={};
+  const t=today(),L=missions(t),req=L.filter(m=>m.req),o=ofensiva(),dd=daysDoc[t]||{},sc=SCHED();
+  const names={};for(const[k,v]of Object.entries(sc))names[k]=`${v} (${(P().days.find(x=>x.id===v)||{}).name||''})`;
+  const pen=L.find(m=>m.pen);
+  const st={date:t,ts:Date.now(),missing:req.filter(m=>m.cur<m.goal).map(m=>m.t),allDone:req.every(m=>m.cur>=m.goal),hasReq:req.length>0,
+    debt:pen&&pen.cur<pen.goal?pen.t:null,trained:works.some(w=>w.done&&w.date===t),water:(dd.water||0)*250,waterGoal:G().water,
+    streak:o.streak,sched:names,corpoDow:3};
+  const c=await caches.open('treino-state');await c.put('state.json',new Response(JSON.stringify(st),{headers:{'Content-Type':'application/json'}}));
+}catch(e){}},800)}
+function renderAll(){renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
 
 /* ================= EVENTOS ================= */
 function showTab(t){document.body.style.background=t==='heroi'?'#0b1630':'';document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));scrollTo(0,0);if(t==='prog')renderProg();if(t==='mais')renderMais();if(t==='heroi'){renderHeroi();renderExtras()}}
@@ -1106,7 +1117,7 @@ $('prev').onclick=()=>{const d=ymd(addD(pd(day),-1));if(d>=ymd(addD(new Date(),-
 $('next').onclick=()=>{const d=ymd(addD(pd(day),1));if(d<=today()){day=d;renderHoje()}};
 // água/hábitos
 let dayT=null;
-function saveDay(d){try{renderHeroi();renderOfensiva()}catch(e){}clearTimeout(dayT);dayT=setTimeout(async()=>{await put('days',d,{...daysDoc[d],date:d});dayT=null},600)}
+function saveDay(d){try{renderHeroi();renderOfensiva();pushState()}catch(e){}clearTimeout(dayT);dayT=setTimeout(async()=>{await put('days',d,{...daysDoc[d],date:d});dayT=null},600)}
 function bumpWater(n){const d=day,o={...(daysDoc[d]||{})};o.water=Math.max(0,(o.water||0)+n);daysDoc[d]=o;renderHoje();saveDay(d)}
 $('wplus').onclick=()=>bumpWater(1);$('wminus').onclick=()=>bumpWater(-1);
 for(const id of['sa','sb'])$(id).addEventListener('change',()=>{const d=day,o={...(daysDoc[d]||{})};o.sleep={a:$('sa').value,b:$('sb').value};daysDoc[d]=o;renderHoje();saveDay(d)});
