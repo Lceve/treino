@@ -17,7 +17,7 @@ let msg;
 if (h === 8) {
   msg = { title: '[SISTEMA] Missões diárias liberadas', body: dow === 3 ? 'Hoje tem Missão de corpo. Proteína, calorias, água e sono também contam.' : 'Proteína, calorias, água e sono. Bata tudo até meia-noite.', tab: 'heroi' };
 } else if (h === 20) {
-  msg = { title: '[SISTEMA] Aviso de penalidade', body: 'Missões incompletas até meia-noite geram penalidade amanhã. Confira o que falta.', tab: 'heroi' };
+  msg = { title: '[SISTEMA] Aviso de penalidade', body: 'Sua ofensiva está em risco? Bata a proteína e o treino antes da meia-noite. Missões incompletas geram penalidade.', tab: 'heroi' };
 } else if (h === 22) {
   msg = { title: '[SISTEMA] Últimas 2 horas', body: 'Fecha as missões de hoje e registra o sono amanhã cedo.', tab: 'heroi' };
 } else {
