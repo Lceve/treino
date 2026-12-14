@@ -2,10 +2,16 @@ name: Lembretes (água, treino e missões)
 
 on:
   schedule:
-    # Horário de Brasília (UTC-3): 8h missões, 10/12/14/16/20h água, 18h treino, 21h fim do dia, 22h30 última chamada
-    - cron: '0 11,13,15,17,19,21,23,0 * * *'
+    # Horário de Brasília (UTC-3): 8h30 missões, água 10h30 12h30 14h30 16h30 18h30 20h30, 18h treino, 21h fim do dia, 22h30 última chamada
+    - cron: '30 11,13,15,17,19,21,23 * * *'
+    - cron: '0 21,0 * * *'
     - cron: '30 1 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Teste: agua, manha, treino, fim ou ultima (vazio = pelo horário)'
+        required: false
+        default: ''
 
 jobs:
   enviar:
@@ -20,4 +26,5 @@ jobs:
         env:
           PUSH_SUB: ${{ secrets.PUSH_SUB }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          KIND: ${{ github.event.inputs.kind }}
           VAPID_PUBLIC: BOkOFaeUOTC5qC6vw5czA7Vu40OqnmB4U905xseApP4hNJcPUf-ZYnBVdXbQge4kLNrHWrMPqgV78bJuVqEF9hM

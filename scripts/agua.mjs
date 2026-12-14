@@ -11,11 +11,13 @@ if (!sub || !priv) {
 // Hora de Brasília (UTC-3). O texto final é montado no celular, com os dados do dia.
 const now = new Date(Date.now() - 3 * 3600e3);
 const h = now.getUTCHours(), m = now.getUTCMinutes();
+// 8h30 missões · 18h treino · 21h fim do dia · 22h30 última chamada · resto = água (8h30 a 20h30)
 let kind = 'agua';
 if (h === 8) kind = 'manha';
-else if (h === 18) kind = 'treino';
+else if (h === 18 && m < 20) kind = 'treino';
 else if (h === 21) kind = 'fim';
-else if (h === 22 && m >= 15) kind = 'ultima';
+else if (h === 22) kind = 'ultima';
+if (process.env.KIND) kind = process.env.KIND;
 
 webpush.setVapidDetails('mailto:lceve@users.noreply.github.com', pub, priv);
 try {
