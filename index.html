@@ -84,7 +84,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
   <div class="w">
    <div class="dnav"><button id="prev" aria-label="Dia anterior">‹</button><b id="dlabel">Hoje</b><button id="next" aria-label="Próximo dia">›</button></div>
    <div class="hg">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--prog)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
+    <div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="arcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9b8ff"/><stop offset="1" stop-color="#7552e0"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--prog)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
      <div class="in"><b id="eaten">0</b><span id="ofgoal">de 3.000 kcal</span></div></div>
     <div><h1 id="left">Faltam 3.000 kcal</h1><div class="mac" id="mac"></div></div>
    </div>
@@ -533,6 +533,85 @@ button.hot{background:var(--prog);color:#fff}
 .hb:disabled{opacity:.35}
 #sdel,#wcancel,#aino{color:var(--tom);border-color:color-mix(in srgb,var(--tom) 50%,transparent)}
 </style>
+<style id="glow">
+/* ===== Visual "glow": cartões com brilho (GlowCard), nav em pílula que expande (Expandable Tabs), chips, toast com faixa ===== */
+body{background:#000 radial-gradient(120% 60% at 100% -10%,rgba(139,111,214,.16),transparent 60%) fixed,#000;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:auto -20% -30% -20%;height:60vh;background:radial-gradient(50% 50% at 30% 60%,rgba(255,45,85,.06),transparent 70%);pointer-events:none;z-index:-1}
+::selection{background:rgba(139,111,214,.45)}
+/* cabeçalhos das abas */
+.hero,.rb,.kb{background:transparent!important;border-bottom:0!important}
+.hero h1,.rb h1,.kb h1,#left{background:linear-gradient(180deg,#fff 30%,#c9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* blocos viram cartões */
+.blk{position:relative;margin:12px 12px 0;padding:20px 18px;border:1px solid rgba(255,255,255,.06)!important;border-radius:24px;background:linear-gradient(180deg,rgba(22,19,32,.9),rgba(10,9,14,.92));box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 40px -24px rgba(0,0,0,.9)}
+@media(min-width:784px){.blk{max-width:760px;margin-inline:auto}}
+.w>.blk{margin-inline:0}.blk>.w{padding:0}
+h2{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.01em}
+h2::before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,#c9b8ff,#8b6fd6);box-shadow:0 0 12px rgba(139,111,214,.8);flex:none}
+/* botões: GlowButton */
+button{border-radius:14px;transition:transform .12s,box-shadow .2s,background .2s}
+button:active:not(:disabled){transform:scale(.97)}
+#rest.end{background:#f5f5f7!important;color:#000!important}
+button.hot,.hb,#bovgo{background:linear-gradient(180deg,#a084ff,#7552e0)!important;color:#fff!important;box-shadow:0 8px 22px -6px rgba(139,111,214,.75),0 0 0 1px rgba(255,255,255,.14) inset;font-weight:700}
+#bovgo{background:linear-gradient(180deg,#ff3b62,#d4113a)!important;box-shadow:0 8px 24px rgba(255,45,85,.45),0 0 0 1px rgba(255,255,255,.12) inset}
+button.gh,.seg button,.chips button,.hab,.qr button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important;color:var(--ink)}
+.hb:disabled,button:disabled{box-shadow:none!important;opacity:.35}
+/* campos */
+input,textarea,select,.sys input,.sys select{background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:rgba(160,132,255,.8)!important;box-shadow:0 0 0 4px rgba(139,111,214,.18)}
+:focus-visible{outline:2px solid #b9a3ff;outline-offset:2px}
+label{color:#8f8aa0;font-weight:500}
+/* chips / segmentos (Chips de filtro) */
+.seg{gap:8px}.seg button{border-radius:999px!important;min-height:40px;font-weight:600;color:#cfc9dc}
+.seg button[aria-pressed=true]{background:rgba(139,111,214,.18)!important;border-color:rgba(185,163,255,.7)!important;color:#e6ddff!important;box-shadow:0 0 18px -4px rgba(139,111,214,.7)}
+.seg button[aria-pressed=true]::before{content:"✓ ";font-weight:800;color:#b9a3ff}
+.chips button{border-radius:14px!important}
+.hab{border-radius:999px!important}
+.hab[aria-pressed=true]{background:rgba(139,111,214,.2)!important;border-color:rgba(185,163,255,.7)!important;color:#fff!important;box-shadow:0 0 16px -4px rgba(139,111,214,.8)}
+/* anel de calorias e barras */
+.ring{filter:drop-shadow(0 0 22px rgba(139,111,214,.35))}
+#arc{stroke:url(#arcg)}
+.bar,.xpb{background:rgba(255,255,255,.06)!important;border-radius:999px}
+.bar i,.xpb i,.wr .bar i{border-radius:999px;background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.25))!important;box-shadow:0 0 12px -2px currentColor}
+.xpb i{background-color:#8b6fd6!important}
+#bosshp{background-color:#ff2d55!important;box-shadow:0 0 12px rgba(255,45,85,.7)!important}
+.cups i{border-radius:4px 4px 7px 7px;border-width:1.5px}.cups i.on{box-shadow:0 0 10px rgba(139,111,214,.8)}
+/* dica = toast com faixa colorida */
+.tip{position:relative;overflow:hidden;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:16px;padding-left:20px}
+.tip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#c9b8ff,#7552e0)}
+/* janelas do Herói e cartões */
+.win,.of,.card,.qchip{border:1px solid rgba(255,255,255,.07)!important;border-radius:22px!important;background:linear-gradient(180deg,rgba(24,20,36,.92),rgba(10,9,14,.95))!important;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 40px -24px rgba(0,0,0,.9)}
+.win h3{letter-spacing:.1em!important;font-size:13px!important;color:#b9a3ff!important}
+.pen,.of.risk{border-color:rgba(255,45,85,.5)!important;background:linear-gradient(180deg,rgba(45,4,16,.95),rgba(14,6,10,.95))!important;box-shadow:0 0 30px -10px rgba(255,45,85,.5)!important}
+.pen h3{color:#ff5c7c!important}
+.qchip{min-height:56px;border-color:rgba(139,111,214,.45)!important;box-shadow:0 0 24px -8px rgba(139,111,214,.7)!important}
+.ms{border-radius:14px}
+.ms.dn .ok{box-shadow:0 0 10px rgba(255,255,255,.5)}
+.hfig{border-radius:20px!important;border:1px solid rgba(185,163,255,.45)!important;box-shadow:0 0 40px -8px rgba(139,111,214,.6)}
+.ac{border-radius:16px!important;background:rgba(255,255,255,.02);filter:grayscale(1)}
+.ac.on{filter:none;background:linear-gradient(180deg,rgba(139,111,214,.18),rgba(139,111,214,.04));border-color:rgba(185,163,255,.6)!important;box-shadow:0 0 22px -8px rgba(139,111,214,.8)}
+.bart{border-radius:16px!important;border-color:rgba(255,45,85,.4)!important;box-shadow:0 0 24px -6px rgba(255,45,85,.5)}
+/* treino: cartões do dia */
+.dc{border-radius:18px!important;border:1px solid rgba(255,255,255,.08)!important;background:linear-gradient(180deg,rgba(26,22,38,.9),rgba(12,11,17,.95))!important;transition:transform .15s,box-shadow .2s}
+.dc b{font-family:Archivo,sans-serif}
+.dc.nx{border-color:rgba(185,163,255,.7)!important;box-shadow:0 0 0 1px rgba(139,111,214,.6) inset,0 0 30px -8px rgba(139,111,214,.8)!important;background:linear-gradient(160deg,rgba(117,82,224,.28),rgba(12,11,17,.95) 70%)!important}
+.qr button{border-radius:999px!important;font-variant-numeric:tabular-nums;font-weight:700}
+/* listas */
+.pv,.list .it,.lg{border-bottom-color:rgba(255,255,255,.06)!important}
+/* nav em pílula flutuante que expande (Expandable Tabs) */
+.bnav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px!important;display:flex!important;gap:4px;border:1px solid rgba(255,255,255,.08)!important;border-radius:26px;background:rgba(14,12,20,.72)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 16px 40px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.06) inset;max-width:520px;margin:0 auto}
+.bnav button{flex:1 1 0;min-height:54px!important;border-radius:20px!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center;gap:0;padding:0!important;color:#8f8aa0!important;transition:flex-grow .45s cubic-bezier(.2,.9,.25,1),background .3s,color .3s,gap .3s}
+.bnav button[aria-current=page]{flex-grow:2.4;gap:8px;font-size:14px!important;font-weight:700;color:#efe9ff!important;background:linear-gradient(180deg,rgba(139,111,214,.38),rgba(117,82,224,.22));box-shadow:0 0 0 1px rgba(185,163,255,.35) inset,0 0 20px -4px rgba(139,111,214,.8)}
+.bnav svg{width:22px!important;height:22px!important;flex:none}
+/* toast e descanso */
+#toast{background:rgba(20,17,30,.9)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 40px -12px rgba(0,0,0,.8);overflow:hidden;padding-left:20px!important;top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom))}
+#toast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#c9b8ff,#7552e0)}
+#toast button{background:transparent!important;color:#b9a3ff!important}
+#rest{border-radius:20px!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:rgba(20,17,30,.9)!important;box-shadow:0 0 30px -6px rgba(139,111,214,.8);bottom:calc(84px + env(safe-area-inset-bottom))!important}
+/* entrada suave das abas */
+.tab:not([hidden]){animation:tabin .35s ease-out}
+@keyframes tabin{from{opacity:0;transform:translateY(8px)}}
+</style>
+
 <script>
 {
 /* ---------------- dados fixos ---------------- */
@@ -1260,7 +1339,7 @@ function bossAuto(){const cb=curBoss();if(!cb||cb.dead)return;const k=LK+'-bossd
 function renderAll(){try{renderBossBar()}catch(e){}renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
 
 /* ================= EVENTOS ================= */
-function showTab(t){document.body.style.background=t==='heroi'?'#0b1630':'';document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));scrollTo(0,0);if(t==='prog')renderProg();if(t==='mais')renderMais();if(t==='heroi'){renderHeroi();renderExtras()}}
+function showTab(t){document.body.style.background='';document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));scrollTo(0,0);if(t==='prog')renderProg();if(t==='mais')renderMais();if(t==='heroi'){renderHeroi();renderExtras()}}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('prev').onclick=()=>{const d=ymd(addD(pd(day),-1));if(d>=ymd(addD(new Date(),-120))){day=d;renderHoje()}};
 $('next').onclick=()=>{const d=ymd(addD(pd(day),1));if(d<=today()){day=d;renderHoje()}};
