@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Treino e dieta</title>
-<meta name="theme-color" content="#ffc21a">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -84,7 +84,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
   <div class="w">
    <div class="dnav"><button id="prev" aria-label="Dia anterior">‹</button><b id="dlabel">Hoje</b><button id="next" aria-label="Próximo dia">›</button></div>
    <div class="hg">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--tom)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--prog)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
      <div class="in"><b id="eaten">0</b><span id="ofgoal">de 3.000 kcal</span></div></div>
     <div><h1 id="left">Faltam 3.000 kcal</h1><div class="mac" id="mac"></div></div>
    </div>
@@ -318,6 +318,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
     <div><label for="hc">Classe</label><select id="hc"><option>Guerreiro</option><option>Assassino</option><option>Tanque</option><option>Monge</option></select></div>
    </div>
    <button class="hb" id="hsave" style="margin-top:10px">Salvar</button>
+   <div class="row" style="margin-top:12px"><label class="gh" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;font-weight:600;color:var(--ink);font-size:16px;cursor:pointer">Usar minha própria arte<input id="himg" type="file" accept="image/*" hidden></label><button class="gh" id="himgdel" hidden>Voltar pra arte padrão</button></div>
+   <p class="mut" style="margin:6px 0 0">A arte padrão evolui com o rank: olhos brilham no D, aura no C, armadura no B, capa no A e lâminas no S.</p>
   </div>
   <div style="height:30px"></div>
  </div>
@@ -410,6 +412,45 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 <div id="celeb" hidden></div>
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo">Desfazer</button></div>
 
+<style id="oled">
+/* ===== Tema OLED: preto, branco, vermelho = urgente/perigo, lilás escuro = em andamento ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#f5f5f7;--mut:#9895a6;--yolk:#000;--yink:#f5f5f7;--tom:#ff2d55;--card:#0c0b11;--line:#24212e;--c:#c4b3f5;--f:#6e5aa8;--ok:#f5f5f7;--prog:#8b6fd6;--progl:#b9a3ff}
+body{background:#000}
+.hero{background:#000;border-bottom:1px solid var(--line)}
+.tip{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.cups i{border-color:var(--prog)}.cups i.on{background:var(--prog)}
+.hab[aria-pressed=true],.set.dn .ck{color:#000}
+.set.dn input{border-color:var(--ink)}
+.rb{background:#000;color:var(--ink);border-bottom:1px solid var(--line)}.rb .mut{color:var(--mut)}
+.dc{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.dc small{color:var(--mut)}.dc.nx{border-color:var(--prog);box-shadow:0 0 0 1px var(--prog) inset}
+.qr button{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.kb{background:#000;color:var(--ink);border-bottom:1px solid var(--line)}.kb .mut{color:var(--mut)}
+.wr .bar i,.wb i{background:var(--prog)}.wr .bar u{border-color:var(--ink)}
+.rguide{background:color-mix(in srgb,var(--prog) 16%,transparent)}.rguide b{color:var(--progl)}
+#toast button,#rest button{color:var(--prog)}
+#rest{background:var(--card);color:var(--ink);border:1.5px solid var(--prog)}#rest.end{background:var(--ink);color:#000;border-color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#000}
+.chips button{background:var(--card)}
+.sys{--sy:#000;--sl:#8b6fd6;--sx:#c9b8ff;background:#000}
+.win{background:var(--card);border-color:#2c2640}
+.ms .ok{border-color:var(--prog)}.ms.dn .ok{background:var(--ink);border-color:var(--ink)}.ms.dn b{color:var(--ink)}
+.xpb{background:#1c1a26}.xpb i{background:var(--prog)}.ms.dn .xpb i{background:var(--ink)}
+.pen{border-color:var(--tom);background:#1a0008}.pen h3{color:var(--tom)}
+.sys input,.sys select{background:#000;border-color:var(--line)}
+.hb{background:var(--prog);color:#fff}
+.ex2 .st button{background:#1c1a26}
+.qchip{background:var(--card);border:1.5px solid var(--prog)}.qchip b{color:var(--progl)}
+.of{background:var(--card)}.of.risk{background:#1a0008}
+.od i{background:#1c1a26}.od.ok i,.od.rep i,.od.rest i{background:#2a1a05}.od.frz i{background:#0d1b2a}
+.days7 i{background:#1c1a26}.days7 i.ok{background:var(--ink)}.days7 i.x{background:var(--tom)}
+.hfig{border-color:var(--prog);overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--aura) 35%,#000),#000 72%)}
+.hfig img{width:100%;height:100%;object-fit:cover}.hfig svg{width:100%;height:100%}
+.hcard{grid-template-columns:140px minmax(0,1fr)}
+.bnav{background:#000;border-top-color:var(--line)}.bnav button[aria-current=page]{color:var(--progl)}
+input,textarea,select{background:var(--card)}
+button.hot{background:var(--prog);color:#fff}
+#sdel,#wcancel,#aino{color:var(--tom);border-color:color-mix(in srgb,var(--tom) 50%,transparent)}
+</style>
 <script>
 {
 /* ---------------- dados fixos ---------------- */
@@ -564,10 +605,10 @@ function renderHoje(){
   const g=G(),list=foodsOn(day),e=sum(list),rem={kcal:g.kcal-e.kcal,p:g.p-e.p,c:g.c-e.c,f:g.f-e.f};
   $('dlabel').textContent=dayLabel(day);$('next').disabled=day>=today();
   $('eaten').textContent=nf(e.kcal);$('ofgoal').textContent=`de ${nf(g.kcal)} kcal`;
-  const C=2*Math.PI*52;$('arc').setAttribute('stroke-dasharray',`${C*Math.min(1,e.kcal/g.kcal)} ${C}`);
+  const C=2*Math.PI*52;$('arc').setAttribute('stroke-dasharray',`${C*Math.min(1,e.kcal/g.kcal)} ${C}`);$('arc').setAttribute('stroke',e.kcal>=g.kcal*.9?'var(--ink)':'var(--prog)');
   $('left').textContent=rem.kcal>0?`Faltam ${nf(rem.kcal)} kcal`:`Meta batida (+${nf(-rem.kcal)})`;
-  $('mac').innerHTML=[['Proteína','p','--tom'],['Carbo','c','--c'],['Gordura','f','--f']].map(([n,k,v])=>{const r=g[k]-e[k];
-    return `<div><div class="t"><span><b>${n}</b> ${nf(e[k])}/${nf(g[k])} g</span><span>${r>0?'faltam '+nf(r):'ok ✓'}</span></div><div class="bar"><i style="width:${Math.min(100,g[k]?e[k]/g[k]*100:0)}%;background:var(${v})"></i></div></div>`}).join('');
+  $('mac').innerHTML=[['Proteína','p','--prog'],['Carbo','c','--c'],['Gordura','f','--f']].map(([n,k,v])=>{const r=g[k]-e[k];
+    return `<div><div class="t"><span><b>${n}</b> ${nf(e[k])}/${nf(g[k])} g</span><span>${r>0?'faltam '+nf(r):'ok ✓'}</span></div><div class="bar"><i style="width:${Math.min(100,g[k]?e[k]/g[k]*100:0)}%;background:${e[k]>=g[k]?'var(--ink)':`var(${v})`}"></i></div></div>`}).join('');
   $('tip').textContent=suggest(rem,e);
   // água e hábitos
   const dd=daysDoc[day]||{},cups=dd.water||0,goal=Math.round(g.water/250);
@@ -740,7 +781,7 @@ function drawChart(b){
   const X=d=>pad+(pd(d)-t0)/(t1-t0)*(W-pad*2),Y=k=>H-pad-(k-lo)/(hi-lo)*(H-pad*2);
   const pts=b.map(x=>`${X(x.date).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="var(--yolk)" stroke-width="3" stroke-linejoin="round"/>`+b.map(x=>`<circle cx="${X(x.date)}" cy="${Y(x.kg)}" r="4" fill="var(--yolk)"/>`).join('')+
+  svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="var(--prog)" stroke-width="3" stroke-linejoin="round"/>`+b.map(x=>`<circle cx="${X(x.date)}" cy="${Y(x.kg)}" r="4" fill="var(--progl)"/>`).join('')+
    `<text x="${pad}" y="${H-6}" fill="currentColor" opacity=".7" font-size="12">${esc(dayLabel(b[0].date))}</text><text x="${W-pad}" y="${H-6}" text-anchor="end" fill="currentColor" opacity=".7" font-size="12">${esc(dayLabel(b[b.length-1].date))}</text>`+
    `<text x="${X(b[b.length-1].date)}" y="${Y(b[b.length-1].kg)-10}" text-anchor="end" fill="currentColor" font-size="13" font-weight="700">${nf(b[b.length-1].kg,1)} kg</text>`;
 }
@@ -805,7 +846,7 @@ function celebrate(o){const m=MILES.find(x=>x[0]===o.streak);$('celeb').innerHTM
 /* ================= HERÓI / RPG ================= */
 const BASE={flex:25,agach:45,abd:25,run:0,base:true};
 const CLS={Guerreiro:'Força acima de tudo. Bônus de XP em séries pesadas.',Assassino:'Rápido e constante. Bônus de XP em sequências.',Tanque:'Aguenta tudo. Bônus de XP em dieta e água.',Monge:'Disciplina total. Bônus de XP em sono e missões de corpo.'};
-const RANKS=[['E',1,'#9aa7b8'],['D',10,'#5fd38f'],['C',20,'#38d6ff'],['B',35,'#7b8cff'],['A',50,'#ff9f43'],['S',70,'#ff4d6d']];
+const RANKS=[['E',1,'#8a8796'],['D',10,'#f5f5f7'],['C',20,'#8b6fd6'],['B',35,'#b48cff'],['A',50,'#d14bff'],['S',70,'#ff2d55']];
 const heroCfg=()=>({name:'Herói',cls:'Guerreiro',start:'2026-12-14',...(((local.settings||{}).main||{}).hero||{})});
 const lastTest=()=>{const t=Object.values(local.tests||{}).sort((a,b)=>a.ts-b.ts).pop();return t?{...BASE,...t,base:false}:BASE};
 const corpoT=T=>({flex:3*Math.round(T.flex*.6),agach:3*Math.round(T.agach*.6),abd:3*Math.round(T.abd*.6),run:T.run>0?Math.max(5,Math.round(T.run*.7)):10});
@@ -861,14 +902,33 @@ function attrs(st){
   return[['FOR',FOR,'Força: seus recordes no supino, agachamento e terra'],['RES',RES,'Resistência: flexões, agachamentos, abdominais e corrida'],['VIT',VIT,'Vitalidade: sono e água da última semana'],['DIS',DIS,'Disciplina: % de dias com todas as missões']];
 }
 function heroSvg(col,lvl){
-  const w=Math.min(1,lvl/70),sh=34+w*14,arm=9+w*5,leg=10+w*4;
-  return `<svg viewBox="0 0 100 130" fill="${col}"><circle cx="50" cy="18" r="11"/><path d="M${50-sh/2} 34 Q50 ${28} ${50+sh/2} 34 L${50+sh/2-6} 78 L${50-sh/2+6} 78 Z"/><rect x="${50-sh/2-arm+2}" y="36" width="${arm}" height="40" rx="${arm/2}"/><rect x="${50+sh/2-2}" y="36" width="${arm}" height="40" rx="${arm/2}"/><rect x="${50-leg-2}" y="78" width="${leg}" height="48" rx="${leg/2}"/><rect x="52" y="78" width="${leg}" height="48" rx="${leg/2}"/></svg>`;
+  const sk='#f1dfcf',hair='#0e0c14',coat='#14121b',trim='#2a2638',eye=lvl>=10?col:'#5b5670',glow=lvl>=10,aura=lvl>=20,armor=lvl>=35,cape=lvl>=50,blades=lvl>=70;
+  return `<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Herói">
+  <defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter><filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1a27"/><stop offset="1" stop-color="#08070c"/></linearGradient></defs>
+  ${aura?`<g filter="url(#bl)" opacity=".55" fill="${col}"><path d="M40 255 Q30 180 60 140 Q50 100 80 60 Q90 90 100 40 Q110 90 120 60 Q150 100 140 140 Q170 180 160 255Z"/></g>`:''}
+  ${cape?`<path d="M64 150 L32 256 L168 256 L136 150Z" fill="${col}" opacity=".28"/><path d="M64 150 L40 256 M136 150 L160 256" stroke="${col}" stroke-width="1.5" opacity=".6"/>`:''}
+  <path d="M60 256 L68 152 Q100 136 132 152 L140 256Z" fill="url(#cg)" stroke="${col}" stroke-opacity=".5"/>
+  <path d="M100 156 L100 256" stroke="${trim}" stroke-width="3"/>
+  <path d="M70 152 L48 214 L60 220 L82 168Z" fill="url(#cg)" stroke="${col}" stroke-opacity=".4"/><path d="M130 152 L152 214 L140 220 L118 168Z" fill="url(#cg)" stroke="${col}" stroke-opacity=".4"/>
+  <circle cx="54" cy="221" r="7" fill="${sk}"/><circle cx="146" cy="221" r="7" fill="${sk}"/>
+  ${armor?`<path d="M62 150 Q72 138 90 146 L84 162 Q72 156 64 164Z M138 150 Q128 138 110 146 L116 162 Q128 156 136 164Z" fill="${trim}" stroke="${col}" stroke-width="1.5"/>`:''}
+  ${blades?`<g stroke="${col}" stroke-width="4" stroke-linecap="round"><path d="M54 214 L30 150"/><path d="M146 214 L170 150"/></g><g stroke="${col}" stroke-width="8" filter="url(#gl)" opacity=".7"><path d="M54 214 L30 150"/><path d="M146 214 L170 150"/></g>`:''}
+  <rect x="92" y="126" width="16" height="22" fill="${sk}"/>
+  <path d="M78 148 Q100 172 122 148 L120 162 Q100 182 80 162Z" fill="${trim}"/>
+  <path d="M76 92 Q76 128 100 140 Q124 128 124 92 Q124 68 100 66 Q76 68 76 92Z" fill="${sk}"/>
+  <path d="M72 100 L64 70 L76 78 L72 50 L88 64 L90 38 L102 60 L114 36 L118 62 L134 48 L128 76 L140 70 L130 104 L124 86 L118 94 L112 78 L104 92 L96 76 L88 94 L82 80 L77 96Z" fill="${hair}"/>
+  <path d="M82 96 L96 99 M118 96 L104 99" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>
+  ${glow?`<g filter="url(#gl)" fill="${eye}"><ellipse cx="90" cy="106" rx="7" ry="3.5"/><ellipse cx="110" cy="106" rx="7" ry="3.5"/></g>`:''}
+  <path d="M83 106 Q90 101 97 106 Q90 109 83 106Z M103 106 Q110 101 117 106 Q110 109 103 106Z" fill="${eye}"/>
+  <path d="M95 126 Q100 128 105 126" stroke="#9a7a6a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </svg>`;
 }
 function exRows(kind,m){return Object.keys(m.tgt).map(k=>`<div class="ex2"><span>${EXN[k]} <span class="mut">${nf(m.dn[k]||0)}/${nf(m.tgt[k])}</span></span><span class="st"><button data-x="${kind}:${k}:-${k==='run'?1:5}">−${k==='run'?1:5}</button><b>${nf(m.dn[k]||0)}</b><button data-x="${kind}:${k}:${k==='run'?1:5}">+${k==='run'?1:5}</button><button data-x="${kind}:${k}:all">✓</button></span></div>`).join('')}
 function renderHeroi(){
   mmemo={};const cfg=heroCfg(),st=heroStats(),T=lastTest(),L=missions(today()),done=L.filter(m=>m.cur>=m.goal).length;
   $('t-heroi').style.setProperty('--aura',st.rk[2]);
-  $('hfig').innerHTML=heroSvg(st.rk[2],st.lvl);$('hrank').textContent=st.rk[0];$('hname').textContent=cfg.name;$('hcls').textContent=`${cfg.cls} · ${CLS[cfg.cls]||''}`;
+  {let im='';try{im=localStorage.getItem(LK+'-img')||''}catch(e){}if(im){$('hfig').innerHTML='';const i=new Image();i.src=im;i.alt='Herói';$('hfig').append(i)}else $('hfig').innerHTML=heroSvg(st.rk[2],st.lvl);$('himgdel').hidden=!im}$('hrank').textContent=st.rk[0];$('hname').textContent=cfg.name;$('hcls').textContent=`${cfg.cls} · ${CLS[cfg.cls]||''}`;
   $('hlvl').textContent=`Nível ${st.lvl}`;$('hxp').textContent=`${nf(st.rest)}/${nf(st.need)} XP`;$('hxpb').style.width=`${st.rest/st.need*100}%`;
   const nx=RANKS.find(r=>r[1]>st.lvl);$('hstreak').textContent=`Sequência: ${st.streak} ${st.streak===1?'dia':'dias'} perfeitos${nx?` · rank ${nx[0]} no nível ${nx[1]}`:' · rank máximo'}`;
   const rq=L.filter(m=>m.req);$('mcount').textContent=rq.length?`${rq.filter(m=>m.cur>=m.goal).length}/${rq.length} obrigatórias`:'descanso';
@@ -896,6 +956,9 @@ $('tsave').onclick=async()=>{const o={id:rid(),date:today(),ts:Date.now()};let n
 $('hsave').onclick=async()=>{const s={...(local.settings.main||DEF)};s.hero={...heroCfg(),name:$('hn').value.trim()||'Herói',cls:$('hc').value};
   await put('settings','main',s);toast('Personagem salvo')};
 $('qchip').onclick=()=>showTab('heroi');
+$('himg').onchange=async()=>{const f=$('himg').files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const k=Math.min(1,600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  try{localStorage.setItem(LK+'-img',c.toDataURL('image/jpeg',.85));toast('Arte do herói trocada')}catch(e){toast('Imagem grande demais')}URL.revokeObjectURL(url);renderHeroi()};img.src=url;$('himg').value=''};
+$('himgdel').onclick=()=>{try{localStorage.removeItem(LK+'-img')}catch(e){}renderHeroi()};
 
 function renderAll(){renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva()}
 
