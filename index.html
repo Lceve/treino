@@ -6,8 +6,8 @@
 <title>Treino e dieta</title>
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="trophy-192.png">
+<link rel="apple-touch-icon" href="trophy-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1290,7 +1290,7 @@ $('pushon').onclick=async()=>{
     const reg=await navigator.serviceWorker.ready;const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});showSub(sub)}
   catch(e){$('pushst').textContent='Não deu certo: '+(e&&e.message||e)}};
 $('pushcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('pushsub').value);toast('Código copiado')}catch(e){$('pushsub').select();toast('Selecione e copie')}};
-$('pushtest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;reg.showNotification('Hora da água 💧',{body:'Bebe um copo agora.',icon:'icon-192.png',badge:'badge-96.png',tag:'agua',actions:[{action:'bebi',title:'Bebi 1 copo'}]})}catch(e){toast('Teste falhou')}};
+$('pushtest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;reg.showNotification('Hora da água 💧',{body:'Bebe um copo agora.',icon:'trophy-192.png',badge:'badge-96.png',tag:'agua',actions:[{action:'bebi',title:'Bebi 1 copo'}]})}catch(e){toast('Teste falhou')}};
 (async()=>{try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)showSub(sub)}}catch(e){}})();
 /* ================= INÍCIO ================= */
 $('exp').onclick=()=>{const b=new Blob([JSON.stringify({app:'treino',v:1,em:new Date().toISOString(),dados:local},null,1)],{type:'application/json'}),a=document.createElement('a');
