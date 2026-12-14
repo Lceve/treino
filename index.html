@@ -178,7 +178,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .ofn{display:flex;align-items:center;gap:10px}.ofn b{font:800 36px/1 Archivo,sans-serif;color:#ff9600;display:block}.of:not(.on) .ofn b{color:var(--mut)}.ofn span{font-size:14px;font-weight:600}
 .ofw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center;font-size:12px;color:var(--mut)}
 .od i{display:grid;place-items:center;height:30px;margin-top:2px;border-radius:50%;aspect-ratio:1;margin-inline:auto;background:var(--line);font-style:normal;font-weight:700}
-.od.ok i{background:#fff1dc}.od.frz i{background:#dff3ff;color:#1f6fd1}.od.x i{color:var(--tom)}.od.fut i{background:transparent;border:1.5px dashed var(--line)}
+.od.ok i,.od.rep i,.od.rest i{background:#fff1dc}.od.debt i{background:color-mix(in srgb,var(--tom) 18%,transparent)}.od.frz i{background:#dff3ff;color:#1f6fd1}.od.x i{color:var(--tom)}.od.fut i{background:transparent;border:1.5px dashed var(--line)}
 .ofm{margin:10px 0 0;font-weight:600;font-size:15px}.of.risk .ofm{color:var(--tom)}
 .ofs{margin:4px 0 0;font-size:13px;color:var(--mut)}.ofs span{font-size:12px}
 #celeb{position:fixed;inset:0;background:rgba(10,8,4,.82);z-index:20;display:grid;place-items:center;text-align:center;color:#fff}
@@ -626,8 +626,8 @@ function renderTreino(){
   const dowOf=id=>Object.keys(sc).filter(k=>sc[k]===id).map(k=>DOWL[k]).join('/');
   $('wweek').textContent=`${n} de ${Object.keys(sc).length} treinos nesta semana · `+[1,2,3,4,5].map(d=>`${DOWL[d]} ${sc[d]||'folga'}`).join(' · ')+' · fim de semana folga';
   let mixHtml='';
-  if(miss&&(ws.todayPlanned?ws.todayId:true)&&ws.dow>=1&&ws.dow<=5){const mx=mixDay(miss.id,ws.todayId);
-    mixHtml=`<button class="dc nx" style="grid-column:1/-1" data-mix="${esc(miss.id)}"><small>Você faltou ${DOWL[miss.dow].toLowerCase()} · treino de reposição</small><b>${esc(mx.name)}</b><small>${mx.ex.length} exercícios${ws.todayId?' · os principais do treino perdido junto com o de hoje':' · hoje é folga, dá pra repor inteiro'}</small></button>`}
+  if(miss&&(ws.todayPlanned?ws.todayId:true)&&ws.dow>=1&&ws.dow<=6){const mx=mixDay(miss.id,ws.todayId);
+    mixHtml=`<button class="dc nx" style="grid-column:1/-1" data-mix="${esc(miss.id)}"><small>Você faltou ${DOWL[miss.dow].toLowerCase()} · treino de reposição</small><b>${esc(mx.name)}</b><small>${mx.ex.length} exercícios${ws.todayId?' · os principais do treino perdido junto com o de hoje':' · hoje não tem academia, dá pra repor inteiro'}</small></button>`}
   const rest=ws.dow===0||ws.dow===6?'<p style="grid-column:1/-1;margin:0;font-weight:700">Fim de semana: descanso. Bora comer bem e dormir.</p>':(!ws.todayPlanned&&!miss?'<p style="grid-column:1/-1;margin:0;font-weight:700">Hoje é dia de descanso.</p>':'');
   $('days').innerHTML=rest+mixHtml+days.map(d=>{const l=doneW().find(w=>(w.days||[w.day]).includes(d.id)),dn=doneThisWeek(d.id);
     return `<button class="dc ${d.id===nx&&!miss?'nx':''}" data-start="${esc(d.id)}"><small>${d.id===nx?'Hoje · ':''}${dowOf(d.id)||'Treino '+esc(d.id)}${dn?' · feito ✓':''}</small><b>${esc(d.name)}</b><small>${d.ex.length} exercícios · ${l?'último '+dayLabel(l.date).toLowerCase():'nunca feito'}</small></button>`}).join('');
@@ -769,28 +769,33 @@ function summary(){
 /* ================= OFENSIVA (estilo Duolingo) ================= */
 const MILES=[[3,50],[7,100],[14,200],[30,400],[50,600],[100,1000],[200,1500],[365,3000]];
 const flame=(c,sz)=>`<svg viewBox="0 0 24 32" width="${sz}" height="${sz*1.33}" aria-hidden="true"><path d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-4 2-6 3-8 0 3 1 4 2 4 0-5-1-8 2-12z" fill="${c}"/><path d="M12 14c.5 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.6 2 1 2 0-2.5-.4-4 1-6z" fill="#ffe08a"/></svg>`;
-function dayCounts(d){const s=sum(foodsOn(d)),sc=SCHED(),dow=pd(d).getDay();const prot=s.p>=G().p*.9;const tr=!sc[dow]||works.some(w=>w.done&&w.date===d);return{ok:prot&&tr,prot,tr,needTr:!!sc[dow]}}
+function dayCounts(d){const L=missions(d),req=L.filter(m=>m.req),miss=req.filter(m=>m.cur<m.goal);return{ok:!miss.length,rest:!req.length,miss}}
 function ofensiva(){
   let streak=0,best=0,fr=0,bonus=0,hist=[];const start=heroCfg().start,t=today();
   for(let d=start;d<=t;d=ymd(addD(pd(d),1))){
     const c=dayCounts(d);
-    if(c.ok){streak++;best=Math.max(best,streak);if(streak%7===0)fr=Math.min(2,fr+1);const m=MILES.find(x=>x[0]===streak);if(m)bonus+=m[1];hist.push({d,st:'ok'})}
-    else if(d<t){if(fr>0&&streak>0){fr--;hist.push({d,st:'frz'})}else{streak=0;hist.push({d,st:'x'})}}
+    const ok=()=>{streak++;best=Math.max(best,streak);if(streak%7===0)fr=Math.min(2,fr+1);const m=MILES.find(x=>x[0]===streak);if(m)bonus+=m[1]};
+    if(c.ok){ok();hist.push({d,st:c.rest?'rest':'ok'})}
+    else if(d<t){const nx=ymd(addD(pd(d),1)),pen=missions(nx).find(m=>m.pen),paid=pen&&pen.cur>=pen.goal;
+      if(paid){ok();hist.push({d,st:'rep'})}
+      else if(nx===t&&pen){hist.push({d,st:'debt'})}
+      else if(fr>0&&streak>0){fr--;hist.push({d,st:'frz'})}
+      else{streak=0;hist.push({d,st:'x'})}}
     else hist.push({d,st:'pend',c});
   }
-  const todayOk=hist[hist.length-1].st==='ok',next=MILES.find(x=>x[0]>streak);
-  return{streak,best,fr,bonus,hist,todayOk,next,c:dayCounts(t)};
+  const last=hist[hist.length-1],todayOk=last.st==='ok'||last.st==='rest',next=MILES.find(x=>x[0]>streak);
+  return{streak,best,fr,bonus,hist,todayOk,next,c:dayCounts(t),debt:hist.some(h=>h.st==='debt')};
 }
 let lastOfToday=null;
 function renderOfensiva(){
   const o=ofensiva(),hot=o.todayOk,col=hot?'#ff9600':'#b9b2a4',h=new Date().getHours();
-  const risk=!hot&&o.streak>0&&h>=18;
-  const need=[!o.c.prot&&`bater ${nf(G().p*.9)} g de proteína`,o.c.needTr&&!o.c.tr&&'fazer o treino de hoje'].filter(Boolean).join(' e ');
+  const risk=!hot&&(o.debt||(o.streak>0&&h>=18));
+  const need=o.c.miss.map(m=>m.pen?m.t.replace(/^P/,'p'):m.id==='treino'?'fazer o treino de hoje':'fazer a missão de corpo').join(' e ');
   const wk=Array.from({length:7},(_,i)=>{const d=ymd(addD(monday(new Date()),i)),x=o.hist.find(y=>y.d===d),st=x?x.st:(d>today()?'fut':'none');
-    return `<div class="od ${st}"><span>${DOW[pd(d).getDay()].slice(0,1).toUpperCase()}</span><i>${st==='ok'?flame('#ff9600',14):st==='frz'?'<b>❄</b>':st==='x'?'×':''}</i></div>`}).join('');
+    return `<div class="od ${st}"><span>${DOW[pd(d).getDay()].slice(0,1).toUpperCase()}</span><i>${st==='ok'||st==='rep'?flame('#ff9600',14):st==='rest'?'<b style="color:#ff9600">z</b>':st==='frz'?'<b>❄</b>':st==='debt'?'<b style="color:var(--tom)">!</b>':st==='x'?'×':''}</i></div>`}).join('');
   const html=`<div class="of ${hot?'on':''} ${risk?'risk':''}"><div class="ofn">${flame(col,34)}<div><b>${o.streak}</b><span>${o.streak===1?'dia':'dias'} de ofensiva</span></div></div>
    <div class="ofw">${wk}</div>
-   <p class="ofm">${hot?`Ofensiva garantida hoje!${o.next?` Faltam ${o.next[0]-o.streak} pra conquista de ${o.next[0]} dias (+${o.next[1]} XP).`:''}`:risk?`Sua ofensiva está em risco! Falta ${need} até meia-noite.`:`Pra contar hoje: ${need||'registre o dia'}.`}</p>
+   <p class="ofm">${o.debt?`Você deve ${need}. Pague hoje e a ofensiva é restaurada; se não pagar, ela zera.`:hot?(o.c.rest?'Dia de descanso: a ofensiva está garantida.':`Ofensiva garantida hoje!${o.next?` Faltam ${o.next[0]-o.streak} pra conquista de ${o.next[0]} dias (+${o.next[1]} XP).`:''}`):risk?`Sua ofensiva está em risco! Falta ${need} até meia-noite.`:`Pra contar hoje: ${need}.`}</p>
    <p class="ofs">Protetores: ${o.fr?'❄'.repeat(o.fr):'nenhum'} <span>(ganha 1 a cada 7 dias, máx. 2; salva a ofensiva se você falhar um dia)</span> · Recorde: ${o.best}</p></div>`;
   $('ofhoje').innerHTML=html;$('ofheroi').innerHTML=html;
   if(lastOfToday===false&&hot)celebrate(o);lastOfToday=hot;
@@ -807,37 +812,43 @@ const corpoT=T=>({flex:3*Math.round(T.flex*.6),agach:3*Math.round(T.agach*.6),ab
 const penT=T=>({flex:Math.round(T.flex*1.2),agach:Math.round(T.agach*1.2),abd:Math.round(T.abd*1.2)});
 const EXN={flex:'Flexões',agach:'Agachamentos',abd:'Abdominais',run:'Corrida (min)'};
 let mmemo={};
-function failedDay(d){if(d<heroCfg().start||d>=today())return false;const L=missions(d);return L.some(m=>m.cur<m.goal)}
+const gymDone=(d,id)=>works.some(w=>w.done&&w.date===d&&(!id||(w.days||[w.day]).includes(id)||w.day==='L'));
+function corpoDone(dn,c){return['flex','agach','abd','run'].reduce((a,k)=>a+Math.min(1,(dn[k]||0)/c[k]),0)}
+function reqMissed(d){/* itens obrigatórios de d não cumpridos (sem contar a penalidade) */
+  if(d<heroCfg().start||d>=today())return[];return missions(d).filter(m=>m.req&&!m.pen&&m.cur<m.goal)}
 function missions(d){
   if(mmemo[d])return mmemo[d];
   const g=G(),dd=daysDoc[d]||{},s=sum(foodsOn(d)),dow=pd(d).getDay(),sc=SCHED(),T=lastTest(),L=[];
+  if(sc[dow]){const id=sc[dow];L.push({id:'treino',req:true,t:`Treino ${id} (${(P().days.find(x=>x.id===id)||{}).name||''})`,cur:gymDone(d,id)?1:0,goal:1,bool:true})}
+  if(dow===3){const c=corpoT(T),dn=dd.corpo||{};L.push({id:'corpo',req:true,t:'Missão de corpo',cur:+corpoDone(dn,c).toFixed(2),goal:4,frac:true,tgt:c,dn})}
+  const prev=ymd(addD(pd(d),-1)),miss=d>heroCfg().start?reqMissed(prev):[];
+  if(miss.length){
+    const pm=miss[0];
+    if(pm.id==='treino'){const pid=SCHED()[pd(prev).getDay()],nm=(P().days.find(x=>x.id===pid)||{}).name||pid;
+      L.push({id:'pen',req:true,pen:true,kind:'treino',pid,t:`Pagar o treino ${pid} (${nm}) de ontem`,cur:gymDone(d,pid)?1:0,goal:1,bool:true})}
+    else{const c=corpoT(T),dn=dd.pen||{};L.push({id:'pen',req:true,pen:true,kind:'corpo',t:'Pagar a missão de corpo de ontem',cur:+corpoDone(dn,c).toFixed(2),goal:4,frac:true,tgt:c,dn})}
+  }
   L.push({id:'prot',t:`Proteína: ${nf(g.p)} g`,cur:s.p,goal:g.p,u:'g'});
   L.push({id:'kcal',t:`Calorias: ${nf(g.kcal*.9)}+ kcal`,cur:s.kcal,goal:Math.round(g.kcal*.9),u:'kcal'});
   L.push({id:'agua',t:`Água: ${nf(g.water/1000,1)} L`,cur:(dd.water||0)*250,goal:g.water,u:'ml'});
   L.push({id:'sono',t:'Dormir 7h ou mais',cur:+(sleepMin(dd.sleep)/60).toFixed(1),goal:7,u:'h'});
-  if(sc[dow]){const did=works.some(w=>w.done&&w.date===d);L.push({id:'treino',t:`Treino ${sc[dow]} (${(P().days.find(x=>x.id===sc[dow])||{}).name||''})`,cur:did?1:0,goal:1,bool:true})}
-  if(dow===3){const c=corpoT(T),dn=dd.corpo||{},parts=['flex','agach','abd','run'];const got=parts.reduce((a,k)=>a+Math.min(1,(dn[k]||0)/c[k]),0);
-    L.push({id:'corpo',t:'Missão de corpo',cur:+got.toFixed(2),goal:4,frac:true,tgt:c,dn})}
-  const prev=ymd(addD(pd(d),-1));
-  if(d>heroCfg().start&&failedDay(prev)){const p=penT(T),dn=dd.pen||{},got=['flex','agach','abd'].reduce((a,k)=>a+Math.min(1,(dn[k]||0)/p[k]),0);
-    L.push({id:'pen',t:'Penalidade de ontem',cur:+got.toFixed(2),goal:3,frac:true,tgt:p,dn,pen:true})}
   return mmemo[d]=L;
 }
 function heroStats(){
   const cfg=heroCfg(),bonus=k=>({Guerreiro:k==='sets'?1.5:1,Assassino:k==='streak'?1.5:1,Tanque:(k==='prot'||k==='kcal'||k==='agua')?1.5:1,Monge:(k==='sono'||k==='corpo')?1.5:1}[cfg.cls]||1);
   let xp=0,streak=0,hist=[],perfect=0,days=0;
   for(let d=cfg.start;d<=today();d=ymd(addD(pd(d),1))){
-    const L=missions(d),done=L.filter(m=>m.cur>=m.goal),all=done.length===L.length;
-    for(const m of done)xp+=(m.pen?0:40)*bonus(m.id);
+    const L=missions(d),req=L.filter(m=>m.req),reqOk=req.every(m=>m.cur>=m.goal);
+    for(const m of L)if(m.cur>=m.goal)xp+=(m.req?40:20)*bonus(m.id);
     for(const w of works.filter(w=>w.done&&w.date===d)){xp+=80;xp+=(w.ex||[]).reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)*2*bonus('sets')}
-    if(all){xp+=60;streak++;xp+=Math.min(streak,10)*5*bonus('streak')}
-    if(d<today()){days++;if(all)perfect++;else{xp-=(L.length-done.length)*25;if(L.some(m=>m.pen&&m.cur<m.goal))xp-=100;streak=0}}
-    xp=Math.max(0,xp);hist.push({d,L,all,past:d<today()});
+    if(L.every(m=>m.cur>=m.goal)){xp+=60;streak++;xp+=Math.min(streak,10)*5*bonus('streak')}else if(d<today())streak=0;
+    if(d<today()){days++;if(reqOk)perfect++;for(const m of req)if(m.cur<m.goal)xp-=m.pen?100:25}
+    xp=Math.max(0,xp);hist.push({d,L,all:reqOk,past:d<today(),rest:!req.length});
   }
-  xp+=ofensiva().bonus;
-  let lvl=1,rest=xp;const need=l=>100+50*l;while(rest>=need(lvl)){rest-=need(lvl);lvl++}
+  let lvl=1,rest=xp;xp+=0;
+  rest+=ofensiva().bonus;const tot=rest;const need=l=>100+50*l;while(rest>=need(lvl)){rest-=need(lvl);lvl++}
   const rk=[...RANKS].reverse().find(r=>lvl>=r[1]);
-  return{xp,lvl,rest,need:need(lvl),rk,streak,hist,pct:days?perfect/days:0};
+  return{xp:tot,lvl,rest,need:need(lvl),rk,streak,hist,pct:days?perfect/days:0};
 }
 function attrs(st){
   const bw=([...body].sort((a,b)=>a.date<b.date?-1:1).pop()||{}).kg||68.5,T=lastTest();
@@ -860,12 +871,12 @@ function renderHeroi(){
   $('hfig').innerHTML=heroSvg(st.rk[2],st.lvl);$('hrank').textContent=st.rk[0];$('hname').textContent=cfg.name;$('hcls').textContent=`${cfg.cls} · ${CLS[cfg.cls]||''}`;
   $('hlvl').textContent=`Nível ${st.lvl}`;$('hxp').textContent=`${nf(st.rest)}/${nf(st.need)} XP`;$('hxpb').style.width=`${st.rest/st.need*100}%`;
   const nx=RANKS.find(r=>r[1]>st.lvl);$('hstreak').textContent=`Sequência: ${st.streak} ${st.streak===1?'dia':'dias'} perfeitos${nx?` · rank ${nx[0]} no nível ${nx[1]}`:' · rank máximo'}`;
-  $('mcount').textContent=`${done}/${L.length}`;
-  $('mlist').innerHTML=L.filter(m=>m.id!=='pen'&&m.id!=='corpo').map(m=>`<div class="ms ${m.cur>=m.goal?'dn':''}"><span class="ok"></span><div><b>${esc(m.t)}</b><div class="xpb"><i style="width:${Math.min(100,m.cur/m.goal*100)}%"></i></div></div><span class="mut">${m.bool?(m.cur?'feito':'pendente'):nf(m.cur,m.u==='h'?1:0)+'/'+nf(m.goal,m.u==='h'?0:0)+' '+m.u}</span></div>`).join('')+
-    L.filter(m=>m.id==='corpo'||m.id==='pen').map(m=>`<div class="ms ${m.cur>=m.goal?'dn':''}"><span class="ok"></span><div><b>${esc(m.t)}</b><div class="xpb"><i style="width:${m.cur/m.goal*100}%"></i></div></div><span class="mut">${nf(m.cur/m.goal*100)}%</span></div>`).join('');
-  $('mrule').textContent=`Cada missão vale 40 XP e completar todas dá bônus. O que não for cumprido até meia-noite tira 25 XP e gera uma penalidade amanhã.`;
+  const rq=L.filter(m=>m.req);$('mcount').textContent=rq.length?`${rq.filter(m=>m.cur>=m.goal).length}/${rq.length} obrigatórias`:'descanso';
+  $('mlist').innerHTML='<div class="mut" style="font-size:13px;margin-bottom:4px">OBRIGATÓRIAS</div>'+(L.some(m=>m.req)?'':'<p style="margin:4px 0">Descanso. Nada obrigatório hoje.</p>')+L.filter(m=>m.req&&!m.frac).map(m=>`<div class="ms ${m.cur>=m.goal?'dn':''}"><span class="ok"></span><div><b>${esc(m.t)}</b><div class="xpb"><i style="width:${Math.min(100,m.cur/m.goal*100)}%"></i></div></div><span class="mut">${m.bool?(m.cur?'feito':'pendente'):nf(m.cur,m.u==='h'?1:0)+'/'+nf(m.goal,m.u==='h'?0:0)+' '+m.u}</span></div>`).join('')+
+    L.filter(m=>m.frac).map(m=>`<div class="ms ${m.cur>=m.goal?'dn':''}"><span class="ok"></span><div><b>${esc(m.t)}</b><div class="xpb"><i style="width:${m.cur/m.goal*100}%"></i></div></div><span class="mut">${nf(m.cur/m.goal*100)}%</span></div>`).join('')+'<div class="mut" style="font-size:13px;margin:12px 0 4px">BÔNUS (só XP, sem penalidade)</div>'+L.filter(m=>!m.req).map(m=>`<div class="ms ${m.cur>=m.goal?'dn':''}"><span class="ok"></span><div><b>${esc(m.t)}</b><div class="xpb"><i style="width:${Math.min(100,m.cur/m.goal*100)}%"></i></div></div><span class="mut">${nf(m.cur,m.u==='h'?1:0)}/${nf(m.goal)} ${m.u}</span></div>`).join('');
+  $('mrule').textContent=`Obrigatória cumprida: +40 XP. Bônus: +20 XP. Faltou uma obrigatória? Amanhã você paga em dobro (o que faltou + o do dia). Pagou: a ofensiva volta. Não pagou: −100 XP e a ofensiva zera.`;
   const pen=L.find(m=>m.id==='pen');$('penwin').hidden=!pen;
-  if(pen){$('pentxt').textContent=pen.cur>=pen.goal?'Penalidade cumprida. Não falhe de novo.':'Você não cumpriu todas as missões de ontem. Faça isto hoje, em quantas séries quiser, ou perde 100 XP e a sequência.';$('penex').innerHTML=exRows('pen',pen)}
+  if(pen){$('pentxt').textContent=pen.cur>=pen.goal?'Dívida paga. Ofensiva restaurada.':pen.kind==='treino'?`Você faltou ontem. Hoje paga em dobro: faça o treino ${pen.pid} junto com o de hoje. Na aba Treino aparece o card "treino de reposição" já montado. Se não pagar: −100 XP e a ofensiva zera.`:'Você não fez a missão de corpo ontem. Faça hoje, além das missões de hoje. Se não pagar: −100 XP e a ofensiva zera.';$('penex').innerHTML=pen.kind==='corpo'?exRows('pen',pen):`<button class="hb" onclick="showTab('treino')" style="margin-top:6px">Ir pro treino de reposição</button>`}
   const cp=L.find(m=>m.id==='corpo');$('corpowin').hidden=!cp;
   if(cp){$('corpotxt').textContent=`Quarta é dia de corpo: 3 séries de cada${T.run?'':' e um trote leve (se cansar, caminhe e volte a correr)'}. Metas calculadas a partir do seu último teste.`;$('corpoex').innerHTML=exRows('corpo',cp)}
   $('attrs').innerHTML=attrs(st).map(([k,v,why])=>`<div class="attr" title="${esc(why)}"><b>${k}</b><div class="xpb"><i style="width:${Math.min(100,v)}%"></i></div><span>${v}</span></div><div class="mut" style="font-size:12px;margin-left:58px">${esc(why)}</div>`).join('');
@@ -875,7 +886,7 @@ function renderHeroi(){
   $('tlast').textContent=T.base?'Usando os números que você me passou: 25 flexões, 45 agachamentos e 25 abdominais. Corrida ainda sem teste.':`Último teste: ${dayLabel(T.date).toLowerCase()} · ${T.flex} flexões, ${T.agach} agachamentos, ${T.abd} abdominais, ${T.run||'?'} min de corrida`;
   if(document.activeElement!==$('hn'))$('hn').value=cfg.name;$('hc').value=cfg.cls;
   // chip na aba Hoje
-  $('qchip').innerHTML=`<span>Missões de hoje <b>${done}/${L.length}</b>${pen&&pen.cur<pen.goal?' · <b style="color:#ff8a8a">penalidade ativa</b>':''}</span><span>Nv ${st.lvl} · Rank <b>${st.rk[0]}</b> ›</span>`;
+  $('qchip').innerHTML=`<span>Obrigatórias <b>${L.filter(m=>m.req&&m.cur>=m.goal).length}/${L.filter(m=>m.req).length}</b>${pen&&pen.cur<pen.goal?' · <b style="color:#ff8a8a">penalidade ativa</b>':''}</span><span>Nv ${st.lvl} · Rank <b>${st.rk[0]}</b> ›</span>`;
 }
 $('t-heroi').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const[kind,k,v]=b.dataset.x.split(':'),d=today(),o={...(daysDoc[d]||{})},cur={...(o[kind]||{})};
   const m=missions(d).find(x=>x.id===kind);cur[k]=v==='all'?m.tgt[k]:Math.max(0,(cur[k]||0)+Number(v));o[kind]=cur;daysDoc[d]=o;renderHeroi();saveDay(d);
