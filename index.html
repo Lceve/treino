@@ -819,7 +819,7 @@ const FOODS=[
 ['Purê de batata',88,1.8,13,3.5,150,'1 porção','pure|pure de batata',{colher:40,concha:120}],
 ['Mandioca cozida',125,.6,30.1,.3,150,'1 porção','mandioca|aipim|macaxeira',{pedaco:60}],
 ['Farofa',406,2.1,80.3,9.1,30,'2 colheres de sopa','farofa|farinha de mandioca',{colher:15}],
-['Cuscuz de milho',113,2.2,25.3,.7,150,'1 porção','cuscuz',{fatia:100,colher:30}],
+['Cuscuz de milho',113,2.2,25.3,.7,150,'1 porção','cuscuz|cuscuz de milho|cuscuz nordestino|cuscuz paulista|flocao|flocao de milho',{fatia:100,colher:30}],
 ['Polenta',70,1.6,15,.3,150,'1 porção','polenta|angu',{colher:30}],
 ['Pão francês',300,8,58.6,3.1,50,'1 pão','pao|paes|pao frances|paes franceses|pao de sal',{fatia:25}],
 ['Pão de forma',253,9.4,49.9,3.7,25,'1 fatia','pao de forma|pao integral|pao de forma integral',{fatia:25}],
@@ -828,6 +828,9 @@ const FOODS=[
 ['Bolo simples',350,5,55,12,60,'1 fatia','bolo',{fatia:60,pedaco:60}],
 ['Aveia em flocos',394,13.9,66.6,8.5,30,'3 colheres de sopa','aveia',{colher:10,xicara:80}],
 ['Granola',420,9,68,12,40,'1 porção','granola',{colher:12,xicara:110}],
+['Sucrilhos / cereal de milho',378,7,84,.9,30,'1 tigela pequena','sucrilhos|sucrilho|sucrilos|sucrilhos de milho|cereal de milho|flocos de milho|corn flakes|cornflakes|cereal|cereal matinal|nescau cereal|snow flakes',{tigela:40,xicara:30,colher:8,punhado:15,pacote:30}],
+['Milho verde',98,3.2,17.1,2.4,100,'4 colheres','milho|milho verde|milho cozido|milho de lata|espiga',{colher:25,lata:170,espiga:100}],
+['Pipoca',387,13,78,4.5,25,'1 tigela','pipoca|pipoca de panela|pipoca de microondas',{tigela:25,pacote:100,xicara:8}],
 ['Peito de frango grelhado',159,32,0,2.5,120,'1 filé','frango|peito de frango|frango grelhado|file de frango|sassami',{file:120,bife:120,pedaco:80,colher:30}],
 ['Frango desfiado',163,30,0,4,80,'1 porção','frango desfiado',{colher:30,concha:100}],
 ['Coxa / sobrecoxa assada',215,28,0,11,100,'1 unidade','coxa|sobrecoxa|coxa de frango|sobrecoxa de frango',{pedaco:100}],
@@ -1647,7 +1650,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.15-36';
+const APPV='2026.12.15-37';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
