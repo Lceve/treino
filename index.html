@@ -626,7 +626,8 @@ button.hot{background:var(--prog);color:#fff}
 .hb:disabled{opacity:.35}
 #sdel,#wcancel,#aino{color:var(--tom);border-color:color-mix(in srgb,var(--tom) 50%,transparent)}
 </style>
-<style id="glow">
+<style id="glow">.spic{position:relative;display:block;width:64px;height:64px}.spic.big{width:min(240px,70vw);height:auto;aspect-ratio:1;margin:0 auto}.spic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;opacity:0}.spic.big img{border-radius:24px}
+
 .stri{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);padding:0 12px;margin-top:8px}
 .stri summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0}.stri summary::-webkit-details-marker{display:none}
 .stri summary b{display:block}.stri summary small{color:#9895a6;font-size:12px}.stri ol{margin:0 0 12px;padding-left:20px;line-height:1.5;color:#d6d1e2}
@@ -1324,7 +1325,7 @@ $('himg').onchange=async()=>{const f=$('himg').files[0];if(!f)return;const url=U
   try{localStorage.setItem(LK+'-img',c.toDataURL('image/jpeg',.85));toast('Arte do herói trocada')}catch(e){toast('Imagem grande demais')}URL.revokeObjectURL(url);renderHeroi()};img.src=url;$('himg').value=''};
 $('himgdel').onclick=()=>{try{localStorage.removeItem(LK+'-img')}catch(e){}renderHeroi()};
 
-const IMGMISS=new Set();
+const IMGMISS=new Set();window.IMGMISS=IMGMISS;
 /* ================= CARDÁPIO BARATO ================= */
 const CARD={Café:[['Ovo mexido / omelete',150],['Pão francês',100],['Leite integral',200],['Banana',70]],
  Almoço:[['Arroz branco cozido',250],['Feijão cozido',150],['Peito de frango grelhado',150],['Salada de folhas',60],['Azeite / óleo',8]],
@@ -1598,7 +1599,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.14-28';
+const APPV='2026.12.14-29';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1710,15 +1711,16 @@ function strFig(f,big){const L=(pts,c,w)=>`<polyline points="${pts.map(p=>p.join
   const ls=f.l||[],as=f.a||[];if(ls[1])o+=L(ls[1],F,4.5);if(as[1])o+=L(as[1],F,4);o+=L(f.b,W,6);if(ls[0])o+=L(ls[0],W,5);if(as[0])o+=L(as[0],W,4.5);o+=`<circle cx="${f.h[0]}" cy="${f.h[1]}" r="6.5" fill="${W}"/>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true" ${big?'class="sfig big"':'class="sfig"'}>${o}</svg>`}
 let strK=null;
+function strPic(k,big){const src=`img/str-${k}.jpg`;if(IMGMISS.has(src))return strFig(STR[k].f,big);return `<span class="spic${big?' big':''}">${strFig(STR[k].f,big)}<img src="${src}" alt="" onload="this.previousElementSibling.remove();this.style.opacity=1" onerror="IMGMISS.add(this.getAttribute('src'));this.remove()"></span>`}
 function strDefault(){const sc=SCHED(),id=sc[new Date().getDay()],dw=new Date().getDay();if(dw===3)return'corpo';const d=id&&P().days.find(x=>x.id===id);if(!d)return'sup';return /inferior|perna/i.test(d.name)?'inf':'sup'}
 function renderStr(){strK=strK||strDefault();const R=STRR[strK];$('strtabs').innerHTML=Object.entries(STRR).map(([k,v])=>`<button class="gh" aria-pressed="${k===strK}" data-sk="${k}">${v.n}</button>`).join('');
-  const item=k=>{const x=STR[k];return `<details class="stri"><summary>${strFig(x.f)}<span><b>${esc(x.n)}</b><small>${x.t}s${x.lado?' cada lado':''}${x.d?' · dinâmico':''}</small></span></summary><ol>${x.s.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`};
+  const item=k=>{const x=STR[k];return `<details class="stri"><summary>${strPic(k)}<span><b>${esc(x.n)}</b><small>${x.t}s${x.lado?' cada lado':''}${x.d?' · dinâmico':''}</small></span></summary><ol>${x.s.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`};
   const tm=a=>a.reduce((s,k)=>s+STR[k].t*(STR[k].lado?2:1),0);
   $('strbody').innerHTML=`<h3 class="strh">Antes do treino · aquecimento (${Math.round(tm(R.a)/60*10)/10} min)</h3>${R.a.map(item).join('')}<button class="hot strgo" data-go="a">Começar aquecimento guiado</button>
    <h3 class="strh">Depois do treino · alongamento (${Math.round(tm(R.d)/60*10)/10} min)</h3>${R.d.map(item).join('')}<button class="hot strgo" data-go="d">Começar alongamento guiado</button>`}
 $('strtabs').onclick=e=>{const b=e.target.closest('[data-sk]');if(!b)return;strK=b.dataset.sk;renderStr()};
 let sg=null;
-function sgShow(){const st=sg.q[sg.i],x=STR[st.k];$('sgfig').innerHTML=strFig(x.f,1);$('sgname').textContent=x.n+(st.side?` · ${st.side}`:'');$('sgsteps').innerHTML=x.s.map(t=>`<li>${esc(t)}</li>`).join('');
+function sgShow(){const st=sg.q[sg.i],x=STR[st.k];$('sgfig').innerHTML=strPic(st.k,1);$('sgname').textContent=x.n+(st.side?` · ${st.side}`:'');$('sgsteps').innerHTML=x.s.map(t=>`<li>${esc(t)}</li>`).join('');
   $('sgpos').textContent=`${sg.i+1} de ${sg.q.length}`;$('sgnext').textContent=sg.i+1<sg.q.length?`Próximo: ${STR[sg.q[sg.i+1].k].n}`:'Último';$('sgtime').textContent=fmt(sg.left);$('sgpause').textContent=sg.h?'Pausar':'Continuar'}
 function sgStart(list){const q=[];list.forEach(k=>{const x=STR[k];if(x.lado){q.push({k,side:'lado direito'},{k,side:'lado esquerdo'})}else q.push({k})});sg={q,i:0,left:STR[q[0].k].t,h:null};$('sgov').hidden=false;tone(880,.2);sgRun();sgShow()}
 function sgRun(){clearInterval(sg.h);sg.h=setInterval(()=>{sg.left--;if(sg.left<=3&&sg.left>0)tone(520,.08);if(sg.left<=0){if(sg.i+1>=sg.q.length){clearInterval(sg.h);tone(990,.5);navigator.vibrate?.([200,100,200]);$('sgov').hidden=true;sg=null;toast('Pronto! Corpo agradece.');return}
