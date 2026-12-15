@@ -273,7 +273,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .rg.cur .tx small{color:#ff5c7c}
 .rg.dead .nd{border-color:#fff;box-shadow:0 0 18px rgba(255,255,255,.4)}.rg.dead .nd::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);font:900 34px Archivo,sans-serif;color:#fff}
 .rg.esc .na{filter:grayscale(1) brightness(.5)}.rg.esc .tx small{color:#ff5c7c}
-.rg.fog .na{filter:blur(3px) grayscale(1) brightness(.35)}.rg.fog .tx{opacity:.5}.rg .lk{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+.rg.fog .na{filter:blur(2.5px) grayscale(.6) brightness(.45)}.rg.fog .tx{opacity:.5}.rg .lk{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
 #celeb{position:fixed;inset:0;background:rgba(10,8,4,.82);z-index:20;display:grid;place-items:center;text-align:center;color:#fff}
 #celeb b{display:block;font:800 72px/1 Archivo,sans-serif;color:#ff9600}#celeb p{margin:6px 0;font-size:20px;font-weight:700}#celeb .mut{color:#ffd9a8;font-size:15px}
 #celeb svg{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
@@ -1578,7 +1578,7 @@ function openMap(){const M=months(),g=mega(M);
   setArt($('megaart'),'img/titan.jpg',g.color,g.dead,g.name);
   $('mappath').innerHTML=M.slice().reverse().map(x=>{const cls=x.dead?'dead':x.cur?'cur':x.ended?'esc':x.started?'cur':'fog',left=x.hp?Math.max(0,x.hp-x.dmg):0;
     return `<button class="rg ${cls} ${x.i%2?'l':''}" data-m="${x.i}" type="button"><span class="nd"><span class="na" data-art="${x.i}"></span>${cls==='fog'?'<span class="lk" aria-hidden="true">🔒</span>':''}</span><span class="tx"><small>${x.label}${x.cur?' · agora':x.dead?' · conquistada':x.ended?' · escapou':''}</small><b>${esc(x.started?x.name:'???')}</b><span>${esc(x.region)}</span>${x.started&&!x.dead?`<span class="rqn">${x.req.filter(q=>q.ok).length}/${x.req.length} requisitos${x.wound?' · vida zerada':''}</span>`:''}${x.started&&!x.dead?`<span class="mh"><i style="width:${left/x.hp*100}%"></i></span>`:''}</span></button>`}).join('');
-  $('mappath').querySelectorAll('[data-art]').forEach(el=>{const x=M[+el.dataset.art];setArt(el,x.started?`img/mes-${x.i}.jpg`:null,x.color,x.dead,x.name)});
+  $('mappath').querySelectorAll('[data-art]').forEach(el=>{const x=M[+el.dataset.art];setArt(el,`img/mes-${x.i}.jpg`,x.color,x.dead,x.name)});
   $('mappath').querySelectorAll('.rg').forEach(b=>b.onclick=()=>openMonth(M[+b.dataset.m]));$('megacard').onclick=openMega;
   $('mapov').hidden=false;requestAnimationFrame(()=>{const c=$('mappath').querySelector('.rg.cur');if(c)c.scrollIntoView({block:'center'})})}
 $('terrabtn').onclick=openMap;$('mapx').onclick=()=>$('mapov').hidden=true;
@@ -1618,7 +1618,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.15-32';
+const APPV='2026.12.15-33';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
