@@ -540,6 +540,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
   </div>
   <div class="blk">
    <h2>App</h2>
+   <p class="mut" style="margin:0 0 6px">Widget da tela inicial: marque séries por ele e veja o chefão perder vida. Os dados do treino de hoje passam por um canal com nome secreto no ntfy.sh.</p>
+   <div class="row" style="margin-bottom:14px"><button class="gh" id="syon">Ligar widget sincronizado</button><b id="sycode" hidden style="font:800 18px/1 Archivo,sans-serif;letter-spacing:.08em;color:#ffdd00;padding:10px 0"></b><button class="gh" id="sycopy" hidden>Copiar código</button><button class="gh" id="syoff" hidden>Desligar</button></div>
    <div class="row" style="margin-bottom:10px"><button class="gh" id="spconn">Conectar Spotify</button><span class="mut" id="spstat" style="padding:8px 0"></span></div>
    <div id="spbox" hidden style="margin-bottom:14px"><p class="mut" style="margin:0 0 8px">Playlist do treino: <b id="sppl" style="color:var(--ink)">nenhuma</b></p>
     <div class="row"><button class="gh" id="sppick">Escolher playlist</button><button class="hot" id="spreco" hidden>Reconectar pra ver playlists</button></div>
@@ -1114,7 +1116,7 @@ function renderSess(){
   if(document.activeElement!==$('snotes'))$('snotes').value=act.notes||'';
   clearInterval(elapI);const tick=()=>$('selap').textContent=mmss((Date.now()-act.ts)/1000);tick();elapI=setInterval(tick,1000);
 }
-function saveAct(now){clearTimeout(saveT);const go=()=>{if(act)put('workouts',act.id,JSON.parse(JSON.stringify(act)))};if(now)return go();saveT=setTimeout(go,700)}
+function saveAct(now){clearTimeout(saveT);try{syPush()}catch(e){}const go=()=>{if(act)put('workouts',act.id,JSON.parse(JSON.stringify(act)))};if(now)return go();saveT=setTimeout(go,700)}
 
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 function unwake(){try{wl&&wl.release()}catch(e){};wl=null}
@@ -1645,7 +1647,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.15-35';
+const APPV='2026.12.15-36';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1843,7 +1845,7 @@ function renderMuscle(){const ws=monday(new Date()),a=muscleSets(ws),b=muscleSet
   $('musc').innerHTML=MGRP.map(m=>`<div class="mrow"><span>${m}</span><span class="mbar"><i class="${a[m]>=lo?'ok':''}" style="width:${a[m]/mx*100}%"></i><u style="left:${lo/mx*100}%"></u></span><b>${a[m]}</b><small>${b[m]?`sem. passada ${b[m]}`:''}</small></div>`).join('')+
    `<p class="mut" style="margin:10px 0 0;font-size:13px">Séries feitas nesta semana por músculo. A linha é a meta mínima pra crescer agora (${lo} séries${ph?' na readaptação':''}).${dw>=3&&lag.length?` <b style="color:var(--ink)">Ficando pra trás: ${lag.slice(0,3).join(', ')}.</b>`:''}</p>`}
 let lvlSeen=null,deadSeen=null;
-function renderAll(){try{const L=heroStats().lvl;if(lvlSeen!==null&&L>lvlSeen){shake(2);toast(`NÍVEL ${L}! Você está mais forte que nunca.`)}lvlSeen=L;const cb=curBoss(),dk=cb&&cb.dead?cb.ws+'':'';if(deadSeen!==null&&dk&&dk!==deadSeen){shake(2);toast(`${cb.b[0]} DERROTADO!`)}deadSeen=dk}catch(e){}try{renderBossBar()}catch(e){}try{renderCond()}catch(e){console.error(e)}try{renderLib()}catch(e){}try{renderStr()}catch(e){console.error(e)}try{renderApp()}catch(e){}renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
+function renderAll(){try{syPush();renderSync()}catch(e){}try{const L=heroStats().lvl;if(lvlSeen!==null&&L>lvlSeen){shake(2);toast(`NÍVEL ${L}! Você está mais forte que nunca.`)}lvlSeen=L;const cb=curBoss(),dk=cb&&cb.dead?cb.ws+'':'';if(deadSeen!==null&&dk&&dk!==deadSeen){shake(2);toast(`${cb.b[0]} DERROTADO!`)}deadSeen=dk}catch(e){}try{renderBossBar()}catch(e){}try{renderCond()}catch(e){console.error(e)}try{renderLib()}catch(e){}try{renderStr()}catch(e){console.error(e)}try{renderApp()}catch(e){}renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
 
 /* ================= EVENTOS ================= */
 function showTab(t){document.body.style.background='';document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));scrollTo(0,0);if(t==='prog')renderProg();if(t==='mais')renderMais();if(t==='heroi'){renderHeroi();renderExtras()}}
@@ -1930,14 +1932,42 @@ $('aiadd').onclick=()=>{const ok=parsed.filter(x=>!x.miss&&x.g>0);for(const x of
   parsed=[];renderParsed();$('txt').value='';toast(`${ok.length} ${ok.length>1?'itens adicionados':'item adicionado'}`)};
 $('aino').onclick=()=>{parsed=[];renderParsed()};
 // treino
+function makeAct(d,mix){const a={id:rid(),date:today(),ts:Date.now(),day:d.id,days:d.days||[d.id],name:d.name,done:false,notes:'',ex:d.ex.map(x=>{const l=lastSets(x.n),top=topRep(x.r),up=l.length>=x.s&&top&&l.every(s=>num(s.r)>=top);
+    const dl=isDeload(today()),ph=phaseOf(today()),warm=HEAVY.test(norm(x.n))&&P().days.some(q=>q.ex[0].n===x.n);return{n:x.n,r:ph===1?'10-12':x.r,rest:x.rest||90,warm,sets:Array.from({length:dl||ph===1?Math.max(2,x.s-1):x.s},(_,i)=>{const p=l[i]||l[l.length-1];let kg=p?num(p.kg):'';if(up&&kg!==''&&!dl)kg=kg+2.5;if(dl&&kg!=='')kg=r25(kg*.6);return{kg:kg===''?'':String(kg),r:'',done:false}})}})};
+  try{const c=condFor(today(),d.days?d.days[0]:d.id,!!mix);a.cond=c;
+    if(c.k==='serie'&&a.ex[0]){const e0=a.ex[0],l=e0.sets[e0.sets.length-1];e0.sets.push({kg:l?l.kg:'',r:'',done:false});c.ex=e0.n;c.need=e0.sets.length}
+    if(c.k==='exercicio'){const legs=/inferior|perna/i.test(d.name);a.ex.push({n:legs?'Afundo':'Flexão de braço',r:legs?'10-12':'10-15',rest:60,extra:true,sets:[{kg:'',r:'',done:false},{kg:'',r:'',done:false}]})}}catch(e){console.error(e)}
+  return a}
+function todayPlanDay(){const ws=weekStatus();if(!ws.todayId)return null;if(ws.missed.length)return{d:mixDay(ws.missed[0].id,ws.todayId),mix:ws.missed[0].id};const d=P().days.find(x=>x.id===ws.todayId);return d?{d,mix:null}:null}
 $('days').onclick=e=>{const b=e.target.closest('[data-start],[data-mix]');if(!b)return;
   const d=b.dataset.mix?mixDay(b.dataset.mix,weekStatus().todayId):P().days.find(x=>x.id===b.dataset.start);if(!d)return;
-  act={id:rid(),date:today(),ts:Date.now(),day:d.id,days:d.days||[d.id],name:d.name,done:false,notes:'',ex:d.ex.map(x=>{const l=lastSets(x.n),top=topRep(x.r),up=l.length>=x.s&&top&&l.every(s=>num(s.r)>=top);
-    const dl=isDeload(today()),ph=phaseOf(today()),warm=HEAVY.test(norm(x.n))&&P().days.some(q=>q.ex[0].n===x.n);return{n:x.n,r:ph===1?'10-12':x.r,rest:x.rest||90,warm,sets:Array.from({length:dl||ph===1?Math.max(2,x.s-1):x.s},(_,i)=>{const p=l[i]||l[l.length-1];let kg=p?num(p.kg):'';if(up&&kg!==''&&!dl)kg=kg+2.5;if(dl&&kg!=='')kg=r25(kg*.6);return{kg:kg===''?'':String(kg),r:'',done:false}})}})};
-  try{const c=condFor(today(),d.days?d.days[0]:d.id,!!b.dataset.mix);act.cond=c;
-    if(c.k==='serie'&&act.ex[0]){const e0=act.ex[0],l=e0.sets[e0.sets.length-1];e0.sets.push({kg:l?l.kg:'',r:'',done:false});c.ex=e0.n;c.need=e0.sets.length}
-    if(c.k==='exercicio'){const legs=/inferior|perna/i.test(d.name);act.ex.push({n:legs?'Afundo':'Flexão de braço',r:legs?'10-12':'10-15',rest:60,extra:true,sets:[{kg:'',r:'',done:false},{kg:'',r:'',done:false}]})}}catch(e){console.error(e)}
+  act=makeAct(d,b.dataset.mix);
   saveAct(true);renderTreino();scrollTo(0,0);wake();try{const pl=spPl();if(spGet()&&pl&&localStorage.getItem(SPPL+'-auto')!=='0'&&!(spNow&&spNow.is_playing))spPlay(pl.uri).then(()=>setTimeout(spPoll,800))}catch(e){}};
+/* ---- widget sincronizado via ntfy.sh (canal com nome secreto) ---- */
+const SYK=LK+'-sync',SYA='abcdefghjkmnpqrstuvwxyz23456789';
+const syCode=()=>localStorage.getItem(SYK)||'',syTopic=k=>`https://ntfy.sh/treino-${syCode()}-${k}`;
+function syState(){const t=today();let src=act&&act.date===t?act:null,pd0=null;
+  if(!src){const w=works.find(x=>x.done&&x.date===t);if(w)src=w;else{pd0=todayPlanDay();if(pd0)src=makeAct(pd0.d,pd0.mix)}}
+  const cb=curBoss(),M=months(),cm=M.find(x=>x.cur);
+  const o={v:1,d:t,t:Date.now(),tr:src?{n:src.name,done:!!src.done,c:src.cond?src.cond.k:'',ex:src.ex.map(e=>[e.n,e.sets.length,e.r,num((e.sets.find(x=>x.kg)||{}).kg)||0,e.sets.filter(x=>x.done).length])}:null,
+    b:cb?{n:cb.b[0],hp:Math.round(cb.hp),dmg:Math.round(cb.dmg),dead:!!cb.dead}:null,m:cm?{n:cm.name,hp:cm.hp,dmg:Math.round(cm.dmg)}:null,st:ofensiva().streak};
+  return o}
+let syLast='',syT=null;
+function syPush(){if(!syCode())return;clearTimeout(syT);syT=setTimeout(async()=>{try{const o=syState(),k=JSON.stringify({...o,t:0});if(k===syLast)return;
+  const r=await fetch(syTopic('s'),{method:'POST',body:JSON.stringify(o),headers:{'Title':'treino','Tags':'state'}});if(r.ok)syLast=k}catch(e){}},2500)}
+async function syPull(){if(!syCode())return;try{const since=localStorage.getItem(SYK+'-id')||'24h';const r=await fetch(syTopic('e')+'/json?poll=1&since='+encodeURIComponent(since));if(!r.ok)return;
+  const lines=(await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message');if(!lines.length)return;
+  let n=0;const t=today();
+  for(const m of lines){let ev;try{ev=JSON.parse(m.message)}catch(e){continue}if(!ev||ev.d!==t)continue;
+    if(!act||act.date!==t){const w=works.find(x=>!x.done&&x.date===t);if(w)act=w;else{const p=todayPlanDay();if(!p)continue;act=makeAct(p.d,p.mix)}}
+    const e=act.ex.find(x=>x.n===ev.n);if(!e)continue;const st=e.sets[ev.s];if(!st)continue;
+    if(ev.undo){st.done=false;n++;continue}if(st.done)continue;st.done=true;if(!st.kg&&ev.kg)st.kg=String(ev.kg);if(!st.r)st.r=String(ev.r||topRep(e.r)||'');n++}
+  localStorage.setItem(SYK+'-id',lines[lines.length-1].id);if(n){saveAct(true);renderTreino();toast(`${n} ${n===1?'série veio':'séries vieram'} do widget`)}}catch(e){}}
+function renderSync(){const c=syCode();$('syon').hidden=!!c;$('syoff').hidden=!c;$('sycode').hidden=!c;$('sycopy').hidden=!c;if(c)$('sycode').textContent=c.toUpperCase().match(/.{1,4}/g).join('-')}
+$('syon').onclick=()=>{const a=crypto.getRandomValues(new Uint8Array(12));localStorage.setItem(SYK,[...a].map(x=>SYA[x%SYA.length]).join(''));localStorage.removeItem(SYK+'-id');syLast='';renderSync();syPush();toast('Sincronização ligada. Cole o código no widget.')};
+$('syoff').onclick=()=>{localStorage.removeItem(SYK);localStorage.removeItem(SYK+'-id');renderSync();toast('Sincronização desligada')};
+$('sycopy').onclick=()=>navigator.clipboard?.writeText($('sycode').textContent).then(()=>toast('Código copiado'));
+window.syPull=syPull;setInterval(()=>{if(!document.hidden)syPull()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){syPull();syPush()}});setTimeout(syPull,1500);
 $('wex').addEventListener('input',e=>{const inp=e.target.closest('input[data-k]');if(!inp)return;const ei=+inp.closest('[data-e]').dataset.e,si=+inp.closest('[data-s]').dataset.s;act.ex[ei].sets[si][inp.dataset.k]=inp.value.trim();saveAct()});
 $('wex').addEventListener('click',e=>{
   const card=e.target.closest('[data-e]');if(!card)return;const ei=+card.dataset.e,ex=act.ex[ei];
