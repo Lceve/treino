@@ -1,4 +1,4 @@
-const CACHE = 'treino-v33';
+const CACHE = 'treino-v34';
 const STATE = 'treino-state';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './trophy-192.png', './trophy-512.png', './badge-96.png'];
 
@@ -67,6 +67,17 @@ function compose(kind, st) {
     const hoje = gym ? `Treino ${gym} às 19h` : corpo ? 'Missão de corpo às 19h' : 'Dia de descanso';
     if (debtNow) return T('[SISTEMA] Dá pra compensar hoje', `Ontem ficou faltando. Faça hoje junto com o do dia e a ofensiva volta. Hoje: ${hoje}.`, { tab: 'heroi', urgent: true });
     return T('[SISTEMA] Missões liberadas', `${hoje}. Bônus: proteína, água e sono.${streak ? ` Ofensiva: ${streak} dias.` : ''}`, { tab: 'heroi' });
+  }
+  if (kind === 'semana') {
+    const w = st && st.week;
+    if (!w) return T('[SISTEMA] Resumo da semana', 'Abra o app pra ver como foi sua semana.', { tab: 'prog' });
+    const vp = w.prev ? Math.round((w.vol - w.prev) / w.prev * 100) : null;
+    const parts = [`${w.treinos} ${w.treinos === 1 ? 'treino' : 'treinos'}`];
+    if (vp !== null) parts.push(`volume ${vp >= 0 ? '+' : ''}${vp}% vs semana passada`);
+    if (w.boss) parts.push(w.boss.dead ? `${w.boss.n} derrotado` : `${w.boss.n} escapou com ${w.boss.left.toLocaleString('pt-BR')} de vida`);
+    if (w.month) parts.push(`${w.month.n}: ${w.month.left.toLocaleString('pt-BR')} de vida, ${w.month.req}/${w.month.reqT} requisitos`);
+    if (w.low && w.low.length) parts.push(`foque em ${w.low.join(', ')}`);
+    return T('[SISTEMA] Resumo da semana', parts.join(' · ') + '.', { tab: 'prog' });
   }
   if (kind === 'treino') {
     if (weekend) return compose('agua', st);

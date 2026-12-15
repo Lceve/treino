@@ -17,6 +17,7 @@ if (h === 8) kind = 'manha';
 else if (h === 18 && m < 20) kind = 'treino';
 else if (h === 21) kind = 'fim';
 else if (h === 22) kind = 'ultima';
+if (now.getUTCDay() === 0 && h === 19) kind = 'semana';
 if (process.env.KIND) kind = process.env.KIND;
 
 webpush.setVapidDetails('mailto:lceve@users.noreply.github.com', pub, priv);
