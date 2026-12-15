@@ -835,6 +835,7 @@ const FOODS=[
 ['Tomate',18,.9,3.9,.2,120,'1 tomate','tomate|tomate cereja',{fatia:20,pedaco:30}],
 ['Alface',15,1.4,2.9,.2,40,'1 pratinho','alface|rucula|agriao|folhas',{prato:40,folha:10}],
 ['Caipirinha',110,0,12,0,300,'1 copo','caipirinha|capirinha|caipirinia|caipira|caipi|caipiroska|caipivodka',{copo:300,taca:300}],
+['Caipisaquê (saquê com fruta)',95,0,13,0,300,'1 copo','caipisaque|caipisake|sakerita|saquerita|sake|saque|sabe de morango|sake de morango|saque de morango',{copo:300,taca:300}],
 ['Cerveja',43,.5,3.6,0,350,'1 lata','cerveja|breja|chopp|chope|cerva|long neck',{lata:350,copo:300,garrafa:600,taca:300}],
 ['Cerveja zero álcool',20,.3,4.5,0,350,'1 lata','cerveja zero|cerveja sem alcool',{lata:350,copo:300,garrafa:600}],
 ['Vinho',85,.1,2.6,0,150,'1 taça','vinho|vinho tinto|vinho branco|espumante',{taca:150,copo:200,garrafa:750}],
@@ -1583,7 +1584,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.14-26';
+const APPV='2026.12.14-27';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
