@@ -9,13 +9,13 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "trophy-192.png",
+      "src": "trophy3-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "trophy-512.png",
+      "src": "trophy3-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -28,7 +28,7 @@
       "url": "./?agua=1",
       "icons": [
         {
-          "src": "trophy-192.png",
+          "src": "trophy3-192.png",
           "sizes": "192x192"
         }
       ]
@@ -39,7 +39,7 @@
       "url": "./?tab=heroi",
       "icons": [
         {
-          "src": "trophy-192.png",
+          "src": "trophy3-192.png",
           "sizes": "192x192"
         }
       ]
@@ -50,7 +50,7 @@
       "url": "./?tab=treino",
       "icons": [
         {
-          "src": "trophy-192.png",
+          "src": "trophy3-192.png",
           "sizes": "192x192"
         }
       ]
@@ -61,7 +61,7 @@
       "url": "./?tab=hoje",
       "icons": [
         {
-          "src": "trophy-192.png",
+          "src": "trophy3-192.png",
           "sizes": "192x192"
         }
       ]

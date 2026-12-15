@@ -6,8 +6,8 @@
 <title>Treino e dieta</title>
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="trophy-192.png">
-<link rel="apple-touch-icon" href="trophy-192.png">
+<link rel="icon" href="trophy3-192.png">
+<link rel="apple-touch-icon" href="trophy3-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
@@ -1645,7 +1645,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.15-34';
+const APPV='2026.12.15-35';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1983,7 +1983,7 @@ $('pushon').onclick=async()=>{
     const reg=await navigator.serviceWorker.ready;const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});showSub(sub)}
   catch(e){$('pushst').textContent='Não deu certo: '+(e&&e.message||e)}};
 $('pushcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('pushsub').value);toast('Código copiado')}catch(e){$('pushsub').select();toast('Selecione e copie')}};
-$('pushtest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;reg.showNotification('Hora da água 💧',{body:'Bebe um copo agora.',icon:'trophy-192.png',badge:'badge-96.png',tag:'agua',actions:[{action:'bebi',title:'Bebi 1 copo'}]})}catch(e){toast('Teste falhou')}};
+$('pushtest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;reg.showNotification('Hora da água 💧',{body:'Bebe um copo agora.',icon:'trophy3-192.png',badge:'badge-96.png',tag:'agua',actions:[{action:'bebi',title:'Bebi 1 copo'}]})}catch(e){toast('Teste falhou')}};
 (async()=>{try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)showSub(sub)}}catch(e){}})();
 /* ================= INÍCIO ================= */
 $('exp').onclick=()=>{const b=new Blob([JSON.stringify({app:'treino',v:1,em:new Date().toISOString(),dados:local},null,1)],{type:'application/json'}),a=document.createElement('a');
