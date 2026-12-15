@@ -52,22 +52,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
-<style id="paleta">
-/* paleta: preto dominante (#111111), amarelo #FFDD00 de destaque, rosa #FF2559 pra urgente */
-body{background:#0b0b0b!important}
-.blk,.win,.of,.card,.dc{background:#111111!important}
-button.hot,.hb,.strgo{background:#ffdd00!important;color:#111111!important;box-shadow:0 8px 22px -10px rgba(255,221,0,.8),0 0 0 1px rgba(0,0,0,.2) inset!important}
-.hb:disabled,button.hot:disabled{opacity:.35}
-.bnav button[aria-current=page]{background:#ffdd00!important;color:#111111!important;box-shadow:0 0 22px -6px rgba(255,221,0,.8)!important}
-.seg button[aria-pressed=true],.mchips button[aria-pressed=true],.hab[aria-pressed=true]{background:#ffdd00!important;color:#111111!important;border-color:#ffdd00!important}
-.seg button[aria-pressed=true]::before{color:#111111}
-.dc.nx{background:#111111!important;border-color:#ffdd00!important;box-shadow:0 0 0 1px #ffdd00 inset,0 0 26px -8px rgba(255,221,0,.7)!important}
-.tgt.up{background:#ffdd00!important;color:#111111}.tgt.up small,.tgt.up span,.tgt.up b::before{color:#111111}
-.ac.on{background:rgba(255,221,0,.1)!important}
-.terra{border-color:rgba(255,37,89,.5)!important;box-shadow:0 0 30px -10px rgba(255,37,89,.6)!important}
-.terra .tbg{background:radial-gradient(120% 90% at 85% 0%,rgba(255,37,89,.35),transparent 55%),radial-gradient(80% 70% at 0% 100%,rgba(255,221,0,.18),transparent 60%)!important}
-#bgfx{opacity:.7}
-</style>
+
 </head>
 <body>
 
@@ -550,6 +535,10 @@ button.hot,.hb,.strgo{background:#ffdd00!important;color:#111111!important;box-s
   <div class="blk">
    <h2>App</h2>
    <div class="row" style="margin-bottom:10px"><button class="gh" id="spconn">Conectar Spotify</button><span class="mut" id="spstat" style="padding:8px 0"></span></div>
+   <div id="spbox" hidden style="margin-bottom:14px"><p class="mut" style="margin:0 0 8px">Playlist do treino: <b id="sppl" style="color:var(--ink)">nenhuma</b></p>
+    <div class="row"><button class="gh" id="sppick">Escolher playlist</button><button class="hot" id="spreco" hidden>Reconectar pra ver playlists</button></div>
+    <div class="row" id="spplist" hidden style="margin-top:8px;max-height:260px;overflow:auto"></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="spauto" style="width:22px;height:22px"> Tocar a playlist sozinha quando eu começar um treino</label></div>
    <div class="row"><button class="hot" id="forceup">Forçar atualização</button><span class="mut" id="appv" role="button" tabindex="0" style="cursor:pointer;padding:8px 0"></span></div>
    <details id="errbox" style="margin-top:8px"><summary id="errsum">Erros registrados</summary><div id="errlist" class="mut" style="font-size:13px;white-space:pre-wrap;word-break:break-word"></div><div class="row" style="margin-top:8px"><button class="gh" id="errcopy">Copiar erros</button><button class="gh" id="errclr">Limpar</button></div></details>
   </div>
@@ -651,6 +640,8 @@ button.hot{background:var(--prog);color:#fff}
 .spot[hidden]{display:none!important}.spot img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#000;display:block}
 .spot .st{min-width:0}.spot b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot small{display:block;font-size:13px;color:#a8a8a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spot .pb{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}.spot .pb i{display:block;height:100%;background:#1db954}
+.spot .spi{width:56px;height:56px;border-radius:10px;display:grid;place-items:center;background:rgba(29,185,84,.15);color:#1db954;font-size:24px;font-weight:900}
+.spot .st small{white-space:normal}
 .spot .sc{display:flex;gap:4px}.spot .sc button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff!important;font-size:16px;display:grid;place-items:center}
 .spot .sc button.pp{background:#1db954!important;border-color:#1db954!important;color:#000!important}
 #wsess .spot{margin:0 0 12px}
@@ -1627,7 +1618,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.15-31';
+const APPV='2026.12.15-32';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1758,25 +1749,42 @@ $('sgpause').onclick=()=>{if(!sg)return;if(sg.h){clearInterval(sg.h);sg.h=null}e
 $('sgskip').onclick=()=>{if(!sg)return;sg.left=1};$('sgback').onclick=()=>{if(!sg)return;sg.i=Math.max(0,sg.i-1);sg.left=STR[sg.q[sg.i].k].t;sgShow()};
 $('sgx').onclick=()=>{if(sg)clearInterval(sg.h);sg=null;$('sgov').hidden=true};
 /* ---- Spotify (PKCE, só no aparelho) ---- */
-const SP_ID='0abe57222dd24ce38b791adc64814da2',SP_RED='https://lceve.github.io/treino/',SP_SC='user-read-currently-playing user-read-playback-state user-modify-playback-state',SPK=LK+'-sp';
+const SP_ID='0abe57222dd24ce38b791adc64814da2',SP_RED='https://lceve.github.io/treino/',SP_SC='user-read-currently-playing user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-read-recently-played',SPK=LK+'-sp';
 const spGet=()=>{try{return JSON.parse(localStorage.getItem(SPK)||'null')}catch(e){return null}},spSet=o=>{o?localStorage.setItem(SPK,JSON.stringify(o)):localStorage.removeItem(SPK)};
 const spB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function spLogin(){const v=spB64(crypto.getRandomValues(new Uint8Array(48))),ch=spB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));localStorage.setItem(SPK+'-v',v);
   location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:SP_ID,scope:SP_SC,redirect_uri:SP_RED,code_challenge_method:'S256',code_challenge:ch})}
 async function spToken(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:SP_ID,...body})});if(!r.ok)throw new Error('token '+r.status);const j=await r.json(),o=spGet()||{};
-  spSet({at:j.access_token,rt:j.refresh_token||o.rt,exp:Date.now()+(j.expires_in-60)*1000});}
+  spSet({...o,at:j.access_token,rt:j.refresh_token||o.rt,exp:Date.now()+(j.expires_in-60)*1000,sc:j.scope||o.sc||''});}
 async function spCode(code){try{await spToken({grant_type:'authorization_code',code,redirect_uri:SP_RED,code_verifier:localStorage.getItem(SPK+'-v')||''});localStorage.removeItem(SPK+'-v');toast('Spotify conectado');spPoll()}catch(e){toast('Não consegui conectar o Spotify');console.error(e)}}
 async function spAuth(){const o=spGet();if(!o)return null;if(Date.now()>o.exp){try{await spToken({grant_type:'refresh_token',refresh_token:o.rt})}catch(e){spSet(null);return null}}return spGet().at}
-async function spApi(path,method='GET'){const t=await spAuth();if(!t)return null;const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+t}});
+let spErr='';
+async function spApi(path,method='GET',body){const t=await spAuth();if(!t){spErr='login';return null}const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+t,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  if(method==='GET'){spErr=r.status===403?'403':r.status===429?'429':r.ok||r.status===204?'':String(r.status)}
   if(r.status===401){const o=spGet();if(o){o.exp=0;spSet(o)}return null}if(r.status===404&&method!=='GET'){toast('Abra o Spotify no celular e dê play uma vez');return null}if(r.status===403&&method!=='GET'){toast('O Spotify não deixou fazer isso agora');return null}
   if(r.status===204||r.status===202)return {};return r.ok?r.json().catch(()=>({})):null}
 let spNow=null,spT=null;
-function spRender(){const on=!!spGet();$('spconn').textContent=on?'Desconectar Spotify':'Conectar Spotify';$('spstat').textContent=on?'conectado':'';
-  for(const id of['spotH','spotS']){const el=$(id),x=spNow;if(!on||!x||!x.item){el.hidden=true;continue}el.hidden=false;const it=x.item,img=(it.album?.images||it.images||[]).slice(-2)[0]?.url||'',art=(it.artists||[]).map(a=>a.name).join(', ')||it.show?.name||'';
-    el.innerHTML=`${img?`<img src="${esc(img)}" alt="">`:'<span></span>'}<span class="st"><b>${esc(it.name)}</b><small>${esc(art)}</small><span class="pb"><i style="width:${Math.min(100,(x.progress_ms||0)/(it.duration_ms||1)*100)}%"></i></span></span><span class="sc"><button data-sp="prev" aria-label="Anterior">⏮</button><button class="pp" data-sp="pp" aria-label="${x.is_playing?'Pausar':'Tocar'}">${x.is_playing?'❚❚':'▶'}</button><button data-sp="next" aria-label="Próxima">⏭</button></span>`}}
+const SPPL=LK+'-sppl';const spPl=()=>{try{return JSON.parse(localStorage.getItem(SPPL)||'null')}catch(e){return null}};
+function spRender(){const on=!!spGet(),pl=spPl();$('spconn').textContent=on?'Desconectar Spotify':'Conectar Spotify';$('spstat').textContent=on?'conectado':'';$('spbox').hidden=!on;
+  if(on){$('sppl').textContent=pl?pl.name:'nenhuma';const need=!(spGet().sc||'').includes('playlist-read-private');$('spreco').hidden=!need;$('sppick').hidden=need}
+  for(const id of['spotH','spotS']){const el=$(id),x=spNow;if(!on){el.hidden=true;continue}el.hidden=false;
+    if(spErr==='403'){el.innerHTML=`<span class="spi">!</span><span class="st"><b>Spotify bloqueou o acesso</b><small>No painel do Spotify: seu app → User Management → adicione seu nome e o e-mail da conta. Depois toque em Reconectar.</small></span><span class="sc"><button data-sp="reco" aria-label="Reconectar">↻</button></span>`;continue}
+    if(!x||!x.item){el.innerHTML=`<span class="spi">♪</span><span class="st"><b>Nada tocando agora</b><small>${pl&&id==='spotS'?'Toque ▶ pra tocar '+esc(pl.name):'Abra o Spotify e dê play, ou toque ▶'}</small></span><span class="sc"><button class="pp" data-sp="start" aria-label="Tocar">▶</button></span>`;continue}
+    const it=x.item,img=(it.album?.images||it.images||[]).slice(-2)[0]?.url||'',art=(it.artists||[]).map(a=>a.name).join(', ')||it.show?.name||'',dev=x.device?.name||'';
+    el.innerHTML=`${img?`<img src="${esc(img)}" alt="">`:'<span class="spi">♪</span>'}<span class="st"><b>${esc(it.name)}</b><small>${esc(art)}${dev?' · '+esc(dev):''}</small><span class="pb"><i style="width:${Math.min(100,(x.progress_ms||0)/(it.duration_ms||1)*100)}%"></i></span></span><span class="sc"><button data-sp="prev" aria-label="Anterior">⏮</button><button class="pp" data-sp="pp" aria-label="${x.is_playing?'Pausar':'Tocar'}">${x.is_playing?'❚❚':'▶'}</button><button data-sp="next" aria-label="Próxima">⏭</button></span>`}}
+async function spPlay(ctx){let r=await spApi('/me/player/play','PUT',ctx?{context_uri:ctx}:undefined);if(r)return true;
+  const d=await spApi('/me/player/devices');const dv=(d&&d.devices||[]).find(x=>!x.is_restricted);if(!dv){toast('Abra o Spotify no celular uma vez pra ele aparecer como aparelho');return false}
+  await spApi('/me/player','PUT',{device_ids:[dv.id],play:!ctx});if(ctx)await spApi('/me/player/play?device_id='+dv.id,'PUT',{context_uri:ctx});return true}
 async function spPoll(){clearTimeout(spT);if(!spGet()){spNow=null;spRender();return}if(!document.hidden){try{const r=await spApi('/me/player?additional_types=episode');spNow=r&&r.item?r:null}catch(e){}spRender()}spT=setTimeout(spPoll,spNow&&spNow.is_playing?5000:15000)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-sp]');if(!b)return;const a=b.dataset.sp;
-  if(a==='pp')await spApi(spNow&&spNow.is_playing?'/me/player/pause':'/me/player/play','PUT');else await spApi(a==='next'?'/me/player/next':'/me/player/previous','POST');setTimeout(spPoll,400)});
+  if(a==='reco'){spSet(null);spLogin();return}
+  if(a==='start'){const pl=spPl();await spPlay(pl?pl.uri:null)}
+  else if(a==='pp'){if(spNow&&spNow.is_playing)await spApi('/me/player/pause','PUT');else await spPlay()}else await spApi(a==='next'?'/me/player/next':'/me/player/previous','POST');setTimeout(spPoll,500)});
+$('sppick').onclick=async()=>{const r=await spApi('/me/playlists?limit=50');const L=(r&&r.items||[]).filter(Boolean);if(!L.length){toast('Não achei playlists na sua conta');return}
+  $('spplist').innerHTML=L.map(x=>`<button class="gh" data-pl="${esc(x.uri)}" data-pn="${esc(x.name)}">${esc(x.name)}</button>`).join('');$('spplist').hidden=false};
+$('spplist').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;localStorage.setItem(SPPL,JSON.stringify({uri:b.dataset.pl,name:b.dataset.pn}));$('spplist').hidden=true;toast('Playlist do treino: '+b.dataset.pn);spRender()};
+$('spreco').onclick=()=>{spSet(null);spLogin()};
+$('spauto').checked=localStorage.getItem(SPPL+'-auto')!=='0';$('spauto').onchange=()=>localStorage.setItem(SPPL+'-auto',$('spauto').checked?'1':'0');
 $('spconn').onclick=()=>{if(spGet()){spSet(null);spNow=null;spRender();toast('Spotify desconectado')}else spLogin()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)spPoll()});
 function renderAll(){try{renderBossBar()}catch(e){}try{renderLib()}catch(e){}try{renderStr()}catch(e){console.error(e)}try{renderApp()}catch(e){}renderHoje();renderChips();renderTreino();renderProg();renderMais();renderHeroi();renderOfensiva();renderCard();renderExtras();pushState()}
@@ -1870,7 +1878,7 @@ $('days').onclick=e=>{const b=e.target.closest('[data-start],[data-mix]');if(!b)
   const d=b.dataset.mix?mixDay(b.dataset.mix,weekStatus().todayId):P().days.find(x=>x.id===b.dataset.start);if(!d)return;
   act={id:rid(),date:today(),ts:Date.now(),day:d.id,days:d.days||[d.id],name:d.name,done:false,notes:'',ex:d.ex.map(x=>{const l=lastSets(x.n),top=topRep(x.r),up=l.length>=x.s&&top&&l.every(s=>num(s.r)>=top);
     const dl=isDeload(today()),ph=phaseOf(today()),warm=HEAVY.test(norm(x.n))&&P().days.some(q=>q.ex[0].n===x.n);return{n:x.n,r:ph===1?'10-12':x.r,rest:x.rest||90,warm,sets:Array.from({length:dl||ph===1?Math.max(2,x.s-1):x.s},(_,i)=>{const p=l[i]||l[l.length-1];let kg=p?num(p.kg):'';if(up&&kg!==''&&!dl)kg=kg+2.5;if(dl&&kg!=='')kg=r25(kg*.6);return{kg:kg===''?'':String(kg),r:'',done:false}})}})};
-  saveAct(true);renderTreino();scrollTo(0,0);wake()};
+  saveAct(true);renderTreino();scrollTo(0,0);wake();try{const pl=spPl();if(spGet()&&pl&&localStorage.getItem(SPPL+'-auto')!=='0'&&!(spNow&&spNow.is_playing))spPlay(pl.uri).then(()=>setTimeout(spPoll,800))}catch(e){}};
 $('wex').addEventListener('input',e=>{const inp=e.target.closest('input[data-k]');if(!inp)return;const ei=+inp.closest('[data-e]').dataset.e,si=+inp.closest('[data-s]').dataset.s;act.ex[ei].sets[si][inp.dataset.k]=inp.value.trim();saveAct()});
 $('wex').addEventListener('click',e=>{
   const card=e.target.closest('[data-e]');if(!card)return;const ei=+card.dataset.e,ex=act.ex[ei];
@@ -1933,5 +1941,21 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<style id="paleta">
+/* paleta: preto dominante (#111111), amarelo #FFDD00 de destaque, rosa #FF2559 pra urgente */
+body{background:#0b0b0b!important}
+.blk,.win,.of,.card,.dc{background:#111111!important}
+button.hot,.hb,.strgo{background:#ffdd00!important;color:#111111!important;box-shadow:0 8px 22px -10px rgba(255,221,0,.8),0 0 0 1px rgba(0,0,0,.2) inset!important}
+.hb:disabled,button.hot:disabled{opacity:.35}
+.bnav button[aria-current=page]{background:#ffdd00!important;color:#111111!important;box-shadow:0 0 22px -6px rgba(255,221,0,.8)!important}
+.seg button[aria-pressed=true],.mchips button[aria-pressed=true],.hab[aria-pressed=true]{background:#ffdd00!important;color:#111111!important;border-color:#ffdd00!important}
+.seg button[aria-pressed=true]::before{color:#111111}
+.dc.nx{background:#111111!important;border-color:#ffdd00!important;box-shadow:0 0 0 1px #ffdd00 inset,0 0 26px -8px rgba(255,221,0,.7)!important}
+.tgt.up{background:#ffdd00!important;color:#111111}.tgt.up small,.tgt.up span,.tgt.up b::before{color:#111111}
+.ac.on{background:rgba(255,221,0,.1)!important}
+.terra{border-color:rgba(255,37,89,.5)!important;box-shadow:0 0 30px -10px rgba(255,37,89,.6)!important}
+.terra .tbg{background:radial-gradient(120% 90% at 85% 0%,rgba(255,37,89,.35),transparent 55%),radial-gradient(80% 70% at 0% 100%,rgba(255,221,0,.18),transparent 60%)!important}
+#bgfx{opacity:.7}
+</style>
 </body>
 </html>
