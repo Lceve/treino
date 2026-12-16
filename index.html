@@ -1650,7 +1650,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.15-37';
+const APPV='2026.12.15-38';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -2025,6 +2025,13 @@ $('exp').onclick=()=>{const b=new Blob([JSON.stringify({app:'treino',v:1,em:new 
 $('imp').onchange=async()=>{const f=$('imp').files[0];if(!f)return;try{const o=JSON.parse(await f.text());const d=o.dados||o;if(!d||typeof d.food!=='object')throw 0;
   for(const c of Object.keys(local))local[c]={...local[c],...(d[c]||{})};saveLocal();fromLocal();renderAll();toast('Backup restaurado')}catch(e){toast('Arquivo de backup inválido')}$('imp').value=''};
 meal=defMeal();loadLocal();renderMeals();renderAll();
+/* ---- importar treino por link (#add=...) ---- */
+function impLink(){const h=location.hash;if(!h.startsWith('#add='))return;history.replaceState(null,'',location.pathname+location.search);
+  try{const b=h.slice(5).replace(/-/g,'+').replace(/_/g,'/'),o=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))));const L=(o&&o.w||[]).filter(w=>w&&w.id&&w.date&&Array.isArray(w.ex));
+    const nw=L.filter(w=>!local.workouts[w.id]);if(!nw.length){toast(L.length?'Esse treino já está no app':'Link de treino inválido');return}
+    if(!confirm(`Adicionar ${nw.length===1?'o treino '+nw[0].name+' de '+dayLabel(nw[0].date):nw.length+' treinos'} ao app?`))return;
+    for(const w of nw)local.workouts[w.id]={...w,done:true};saveLocal();fromLocal();renderAll();shake(2);toast(nw.length===1?'Treino adicionado. O chefão sentiu.':nw.length+' treinos adicionados')}catch(e){toast('Link de treino inválido')}}
+impLink();window.addEventListener('hashchange',impLink);
 {const u=new URLSearchParams(location.search);if(u.has('code')&&localStorage.getItem(SPK+'-v')){const c=u.get('code');history.replaceState(null,'',location.pathname);spCode(c)}else if(u.has('error')&&localStorage.getItem(SPK+'-v')){history.replaceState(null,'',location.pathname);toast('Conexão com o Spotify cancelada')}else spPoll();if(u.has('boss')){history.replaceState(null,'',location.pathname);setTimeout(openBoss,500)}else if(!u.get('tab')&&!u.has('agua'))bossAuto();if(u.get('tab')){showTab(u.get('tab'));history.replaceState(null,'',location.pathname)}if(u.has('agua')){day=today();bumpWater(1);toast('+1 copo de água');history.replaceState(null,'',location.pathname)}}
 {const open=works.find(w=>!w.done&&Date.now()-w.ts<6*3600e3);if(open){act=JSON.parse(JSON.stringify(open));renderTreino();wake()}}
 let bk='';try{bk=localStorage.getItem(LK+'-bk')||''}catch(e){}
