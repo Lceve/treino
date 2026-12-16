@@ -875,12 +875,40 @@ const FOODS=[
 ['Laranja',37,1,8.9,.1,180,'1 laranja','laranja|laranjas|tangerina|mexerica|bergamota',{}],
 ['Mamão',40,.5,10.4,.1,150,'1 fatia','mamao|papaia',{fatia:150}],
 ['Abacate',96,1.2,6,8.4,100,'1 porção','abacate',{colher:30}],
+['Kiwi',51,1.3,11.5,.6,75,'1 kiwi','kiwi|kiwis',{}],
+['Morango',30,.9,6.8,.3,12,'1 morango','morango|morangos',{xicara:150,copo:150,pote:250,bandeja:250}],
+['Uva',53,.7,13.6,.2,5,'1 uva','uva|uvas|uva thompson|uva niagara|uva roxa|uva verde',{cacho:200,xicara:150,copo:150}],
+['Manga',64,.4,16.7,.3,200,'1 manga','manga|mangas|manga palmer|manga tommy',{fatia:80,xicara:165}],
+['Abacaxi',48,.9,12.3,.1,80,'1 fatia','abacaxi|ananas',{fatia:80,rodela:80,xicara:165}],
+['Melancia',33,.9,8.1,0,200,'1 fatia','melancia',{fatia:200,xicara:150}],
+['Melão',29,.7,7.5,0,150,'1 fatia','melao',{fatia:150,xicara:160}],
+['Pera',53,.6,14,.1,170,'1 pera','pera|peras|pêra',{}],
+['Pêssego',36,.8,9.3,0,110,'1 pêssego','pessego|pessegos',{}],
+['Ameixa',53,.8,13.9,0,70,'1 ameixa','ameixa|ameixas|ameixa fresca',{}],
+['Ameixa seca',240,2.2,63.9,.4,8,'1 ameixa seca','ameixa seca|ameixas secas|ameixa preta',{colher:15}],
+['Goiaba',54,1.1,13,.4,170,'1 goiaba','goiaba|goiabas',{}],
+['Maracujá',68,2,12.3,2.1,50,'1 maracujá (polpa)','maracuja|polpa de maracuja',{colher:15}],
+['Caqui',71,.4,19.3,.1,150,'1 caqui','caqui|caquis',{}],
+['Figo',41,1,10.2,.2,50,'1 figo','figo|figos',{}],
+['Tâmara',282,2.5,75,.4,8,'1 tâmara','tamara|tamaras',{}],
+['Uva passa',299,3.2,79,.5,10,'1 colher','uva passa|uvas passas|passas|passa',{colher:10,punhado:30,caixinha:40}],
+['Coco fresco',406,3.7,10.4,42,30,'1 pedaço','coco|coco fresco|coco ralado',{colher:10,pedaco:30}],
+['Limão',32,.9,11.1,.1,60,'1 limão','limao|limoes|lima',{colher:15}],
+['Acerola',33,.9,8,.2,12,'1 acerola','acerola|acerolas',{copo:150,xicara:150}],
+['Açaí (polpa pura)',58,.8,6.2,3.9,100,'1 polpa','acai puro|polpa de acai',{pacote:100,polpa:100}],
+['Mirtilo',57,.7,14.5,.3,150,'1 copinho','mirtilo|blueberry|blueberries',{xicara:150,copo:150,punhado:40}],
+['Framboesa',52,1.2,11.9,.7,125,'1 caixinha','framboesa|framboesas|amora|amoras',{xicara:125,caixinha:125,punhado:40}],
+['Cereja',63,1.1,16,.2,8,'1 cereja','cereja|cerejas',{xicara:140,punhado:80}],
+['Jabuticaba',58,.6,15.3,.1,6,'1 jabuticaba','jabuticaba|jabuticabas',{xicara:150,copo:150}],
+['Banana-da-terra',128,1.4,33.7,.2,150,'1 banana-da-terra','banana da terra|banana-da-terra',{}],
+['Salada de frutas',55,.7,14,.2,200,'1 pote','salada de frutas|salada de fruta',{pote:200,tigela:200,copo:200,xicara:150}],
+['Suco de fruta (caixinha)',47,.2,11.5,0,200,'1 caixinha','suco de caixinha|suco de uva|del valle|suco de fruta|suco de maracuja|suco de abacaxi',{caixinha:200,copo:250,ml:1}],
 ['Açaí na tigela',200,2.5,30,8,300,'1 tigela média','acai',{tigela:300,copo:300}],
 ['Mel',309,0,84,0,15,'1 colher de sopa','mel',{colher:15,colherc:5}],
 ['Achocolatado em pó',401,4.2,91,2.2,10,'1 colher de sopa','achocolatado|nescau|toddy',{colher:10}],
 ['Açúcar',387,0,100,0,5,'1 colher de chá','acucar',{colher:12,colherc:5}],
-['Salada de folhas',15,1.3,2,.2,60,'1 prato de sobremesa','salada|alface|rucula|folhas',{prato:60}],
-['Tomate',15,1.1,3.1,.2,80,'1 tomate','tomate|tomates',{fatia:15}],
+['Salada de folhas',15,1.3,2,.2,60,'1 prato de sobremesa','salada|salada verde|salada de folhas',{prato:60}],
+['Tomate',15,1.1,3.1,.2,80,'1 tomate','tomate|tomates|tomate cereja',{fatia:15}],
 ['Legumes cozidos',35,1.5,7,.3,100,'1 porção','legumes|cenoura|brocolis|abobrinha|chuchu|vagem',{colher:25}],
 ['Pizza',280,12,30,12,110,'1 fatia','pizza',{fatia:110,pedaco:110}],
 ['Hambúrguer (lanche)',250,12,25,11,220,'1 lanche','hamburguer|x burguer|x-burguer|xis|lanche|sanduiche',{}],
@@ -891,7 +919,6 @@ const FOODS=[
 ['Refrigerante',42,0,10.6,0,350,'1 lata','refrigerante|refri|coca|coca cola|pepsi|guarana|fanta|sprite|soda|kuat|dolly',{lata:350,copo:250,garrafa:600}],
 ['Cebola',40,1.1,9.3,.1,110,'1 cebola média','cebola|cebola roxa',{colher:12,fatia:15,pedaco:30}],
 ['Alho',149,6.4,33,.5,3,'1 dente','alho',{dente:3,colher:9}],
-['Tomate',18,.9,3.9,.2,120,'1 tomate','tomate|tomate cereja',{fatia:20,pedaco:30}],
 ['Alface',15,1.4,2.9,.2,40,'1 pratinho','alface|rucula|agriao|folhas',{prato:40,folha:10}],
 ['Caipirinha',110,0,12,0,300,'1 copo','caipirinha|capirinha|caipirinia|caipira|caipi|caipiroska|caipivodka',{copo:300,taca:300}],
 ['Caipisaquê (saquê com fruta)',95,0,13,0,300,'1 copo','caipisaque|caipisake|sakerita|saquerita|sake|saque|sabe de morango|sake de morango|saque de morango',{copo:300,taca:300}],
@@ -1650,7 +1677,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.15-38';
+const APPV='2026.12.16-39';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1886,9 +1913,9 @@ const UNITS=[[/^colher(?:es)? (?:de )?cha\b/,'colherc'],[/^colher(?:es)?(?: (?:d
  [/^fatias?\b/,'fatia'],[/^unidades?\b|^un\b|^unid\b/,'un'],[/^bifes?\b/,'bife'],[/^files?\b/,'file'],[/^pedacos?\b/,'pedaco'],
  [/^pratos?(?: (?:fundos?|rasos?))?\b/,'prato'],[/^scoops?\b|^medidas?\b|^dosadores?\b/,'scoop'],[/^potes?\b/,'pote'],[/^latas?\b/,'lata'],
  [/^punhados?\b/,'punhado'],[/^porc(?:ao|oes)\b/,'porcao'],[/^tigelas?\b|^cumbucas?\b/,'tigela'],[/^bolas?\b/,'bola'],[/^barras?\b/,'barra'],
- [/^pacotes?\b/,'pacote'],[/^doses?\b/,'dose'],[/^tacas?\b/,'taca'],[/^garrafas?\b/,'garrafa'],[/^dentes?(?: de)?\b/,'dente'],[/^caixinhas?\b/,'caixinha'],[/^folhas?\b/,'folha'],[/^kg\b|^quilos?\b/,'kg'],[/^g\b|^gr\b|^gramas?\b/,'g'],[/^ml\b/,'ml'],[/^l\b|^litros?\b/,'l']];
-const GEN={colher:20,colherc:5,concha:100,escumadeira:100,xicara:160,copo:200,fatia:25,bife:110,file:120,pedaco:80,prato:250,scoop:30,pote:170,lata:350,punhado:30,tigela:300,bola:80,barra:90,pacote:150,dose:50,taca:150,garrafa:600,dente:3,caixinha:200,folha:10};
-const UNAME={colher:'colher',colherc:'colher de chá',concha:'concha',escumadeira:'escumadeira',xicara:'xícara',copo:'copo',fatia:'fatia',un:'unid.',bife:'bife',file:'filé',pedaco:'pedaço',prato:'prato',scoop:'scoop',pote:'pote',lata:'lata',punhado:'punhado',porcao:'porção',tigela:'tigela',bola:'bola',barra:'barra',pacote:'pacote',dose:'dose',taca:'taça',garrafa:'garrafa',dente:'dente',caixinha:'caixinha',folha:'folha',g:'g',kg:'kg',ml:'ml',l:'L'};
+ [/^pacotes?\b/,'pacote'],[/^doses?\b/,'dose'],[/^tacas?\b/,'taca'],[/^garrafas?\b/,'garrafa'],[/^dentes?(?: de)?\b/,'dente'],[/^caixinhas?\b/,'caixinha'],[/^folhas?\b/,'folha'],[/^cachos?(?: de)?\b/,'cacho'],[/^bandejas?\b/,'bandeja'],[/^rodelas?\b/,'rodela'],[/^espigas?(?: de)?\b/,'espiga'],[/^kg\b|^quilos?\b/,'kg'],[/^g\b|^gr\b|^gramas?\b/,'g'],[/^ml\b/,'ml'],[/^l\b|^litros?\b/,'l']];
+const GEN={colher:20,colherc:5,concha:100,escumadeira:100,xicara:160,copo:200,fatia:25,bife:110,file:120,pedaco:80,prato:250,scoop:30,pote:170,lata:350,punhado:30,tigela:300,bola:80,barra:90,pacote:150,dose:50,taca:150,garrafa:600,dente:3,caixinha:200,folha:10,cacho:200,bandeja:250,rodela:80,espiga:100};
+const UNAME={colher:'colher',colherc:'colher de chá',concha:'concha',escumadeira:'escumadeira',xicara:'xícara',copo:'copo',fatia:'fatia',un:'unid.',bife:'bife',file:'filé',pedaco:'pedaço',prato:'prato',scoop:'scoop',pote:'pote',lata:'lata',punhado:'punhado',porcao:'porção',tigela:'tigela',bola:'bola',barra:'barra',pacote:'pacote',dose:'dose',taca:'taça',garrafa:'garrafa',dente:'dente',cacho:'cacho',bandeja:'bandeja',rodela:'rodela',espiga:'espiga',caixinha:'caixinha',folha:'folha',g:'g',kg:'kg',ml:'ml',l:'L'};
 const ALIAS=FOODS.flatMap(f=>f.k.map(a=>({f,a,re:new RegExp('(?:^|\\s)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:s|es)?(?=\\s|$)')}))).sort((x,y)=>y.a.length-x.a.length);
 function parseMeal(text){
   let t=norm(text).replace(/cafe com leite/g,'cafe_com_leite').replace(/[;\n+]/g,',').replace(/(\d)\s*(g|gr|kg|ml)\b/g,'$1 $2');
