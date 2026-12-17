@@ -864,7 +864,11 @@ const FOODS=[
 ['Mostarda',66,4,6,3.3,10,'1 colher','mostarda',{colher:10}],
 ['Presunto',94,14,1,3.5,15,'1 fatia','presunto|peito de peru',{fatia:15}],
 ['Requeijão',257,9.6,2.4,23.4,15,'1 colher de sopa','requeijao|catupiry',{colher:15}],
-['Manteiga / margarina',726,.4,.1,82.4,5,'1 colher de chá','manteiga|margarina',{colher:10,colherc:5}],
+['Sanduíche (pão de forma)',253,9.4,49.9,3.7,50,'2 fatias de pão','sanduiche|sanduba|sanduiche natural|misto|misto quente|bauru|torrada recheada',{}],
+['Doce de leite',306,5.5,59.5,6,20,'1 colher de sopa','doce de leite',{colher:20,pote:400}],
+['Geleia',250,.4,62,.1,20,'1 colher de sopa','geleia|geleia de morango|geleia de uva',{colher:20}],
+['Creme de avelã',540,6,57,31,20,'1 colher de sopa','nutella|creme de avela',{colher:20}],
+['Manteiga / margarina',726,.4,.1,82.4,5,'1 colher de chá','manteiga|margarina|qualy|doriana',{colher:10,colherc:5}],
 ['Whey protein',400,78,8,6,30,'1 scoop','whey|whey protein|proteina em po',{scoop:30,colher:10}],
 ['Pasta de amendoim',588,25,20,50,15,'1 colher de sopa','pasta de amendoim|creme de amendoim',{colher:15,colherc:5}],
 ['Amendoim',606,22.5,18.7,54,30,'1 punhado','amendoim',{punhado:30,colher:10}],
@@ -911,7 +915,7 @@ const FOODS=[
 ['Tomate',15,1.1,3.1,.2,80,'1 tomate','tomate|tomates|tomate cereja',{fatia:15}],
 ['Legumes cozidos',35,1.5,7,.3,100,'1 porção','legumes|cenoura|brocolis|abobrinha|chuchu|vagem',{colher:25}],
 ['Pizza',280,12,30,12,110,'1 fatia','pizza',{fatia:110,pedaco:110}],
-['Hambúrguer (lanche)',250,12,25,11,220,'1 lanche','hamburguer|x burguer|x-burguer|xis|lanche|sanduiche',{}],
+['Hambúrguer (lanche)',250,12,25,11,220,'1 lanche','hamburguer|x burguer|x-burguer|xis|lanche',{}],
 ['Coxinha / salgado',290,9,32,14,80,'1 salgado','coxinha|salgado|pastel|esfiha|enroladinho',{}],
 ['Chocolate',540,6,58,31,25,'1 quadradinho grande','chocolate|bombom',{barra:90,pedaco:25}],
 ['Sorvete',200,3.5,24,10,80,'1 bola','sorvete|picole',{bola:80,pote:200}],
@@ -1677,7 +1681,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.16-39';
+const APPV='2026.12.17-40';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
@@ -1928,8 +1932,8 @@ function parseMeal(text){
     if(m){const v=m[1];q=NUMW[v]??(v.includes('/')?(()=>{const[a,b]=v.split('/');return num(a)/num(b)})():num(v));ch=ch.slice(m[0].length)}
     let unit=null;for(const[re,k]of UNITS){const u=ch.match(re);if(u){unit=k;break}}
     const hits=multiHits(ch);
-    if(hits.length>1){hits.forEach((h,k)=>{const f=h.f;let g;if(k===0){if(unit==='g'||unit==='ml')g=q;else if(unit==='kg'||unit==='l')g=q*1000;else if(unit&&unit!=='un'&&unit!=='porcao')g=q*(f.m[unit]??GEN[unit]??f.u);else g=q*f.u}else g=f.m.fatia&&f.m.fatia<f.u?f.m.fatia:f.u;
-      out.push({f,g:Math.round(g),raw:h.a,desc:k===0&&q!==1?`${nf(q,2)} × ${f.ul}`:(k>0&&f.m.fatia&&f.m.fatia<f.u?'1 fatia':f.ul)})});continue}
+    if(hits.length>1){hits.forEach((h,k)=>{const f=h.f;let g;if(k===0){if(unit==='g'||unit==='ml')g=q;else if(unit==='kg'||unit==='l')g=q*1000;else if(unit&&unit!=='un'&&unit!=='porcao')g=q*(f.m[unit]??GEN[unit]??f.u);else g=q*f.u}else g=(f.m.fatia&&f.m.fatia<f.u?f.m.fatia:f.u)*(hits[0].f.name.startsWith('Sanduíche')?q:1);
+      out.push({f,g:Math.round(g),raw:h.a,desc:(k===0||hits[0].f.name.startsWith('Sanduíche'))&&q!==1?`${nf(q,2)} × ${k>0&&f.m.fatia&&f.m.fatia<f.u?'1 fatia':f.ul}`:(k>0&&f.m.fatia&&f.m.fatia<f.u?'1 fatia':f.ul)})});continue}
     const hit=hits[0];
     if(!hit){let r=ch;for(const[re]of UNITS){if(re.test(r)){r=r.replace(re,'').replace(/^\s*(?:de\s+)?/,'');break}}if(/[a-z]{3}/.test(r))out.push({raw:r||ch,miss:true});continue}
     const f=hit.f;let g;

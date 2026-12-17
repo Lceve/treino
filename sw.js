@@ -1,4 +1,4 @@
-const CACHE = 'treino-v39';
+const CACHE = 'treino-v40';
 const STATE = 'treino-state';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './trophy3-192.png', './trophy3-512.png', './badge-96.png'];
 
