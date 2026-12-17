@@ -826,6 +826,15 @@ const FOODS=[
 ['Tapioca',240,0,60,0,50,'1 tapioca média','tapioca|goma de tapioca',{colher:15}],
 ['Bolacha / biscoito',432,10,68,14,6,'1 bolacha','bolacha|bolachas|biscoito|biscoitos|cream cracker',{pacote:200}],
 ['Bolo simples',350,5,55,12,60,'1 fatia','bolo',{fatia:60,pedaco:60}],
+['Panetone',320,6.5,52,10,80,'1 fatia','panetone|panettone|panetone de frutas',{fatia:80,pedaco:80}],
+['Chocotone',380,7,55,14,80,'1 fatia','chocotone|chocottone|panetone de chocolate',{fatia:80,pedaco:80}],
+['Rabanada',300,6,40,13,80,'1 rabanada','rabanada|rabanadas',{fatia:80,pedaco:80}],
+['Pavê',280,5,35,13,120,'1 pedaço','pave|pave de chocolate|pave de bis',{fatia:120,pedaco:120,colher:40,pote:120}],
+['Pudim',250,6,40,7,100,'1 fatia','pudim|pudim de leite',{fatia:100,pedaco:100}],
+['Mousse',240,4,25,14,100,'1 taça','mousse|mousse de maracuja|mousse de chocolate',{taca:100,pote:100,colher:30}],
+['Brigadeiro',400,4,60,16,20,'1 brigadeiro','brigadeiro|brigadeiros|beijinho|docinho',{colher:20}],
+['Torta doce',330,5,42,16,110,'1 fatia','torta|torta doce|torta de limao|torta de chocolate|cheesecake',{fatia:110,pedaco:110}],
+['Frutas cristalizadas',320,.3,82,.1,15,'1 colher','fruta cristalizada|frutas cristalizadas',{colher:15}],
 ['Aveia em flocos',394,13.9,66.6,8.5,30,'3 colheres de sopa','aveia',{colher:10,xicara:80}],
 ['Granola',420,9,68,12,40,'1 porção','granola',{colher:12,xicara:110}],
 ['Sucrilhos / cereal de milho',378,7,84,.9,30,'1 tigela pequena','sucrilhos|sucrilho|sucrilos|sucrilhos de milho|cereal de milho|flocos de milho|corn flakes|cornflakes|cereal|cereal matinal|nescau cereal|snow flakes',{tigela:40,xicara:30,colher:8,punhado:15,pacote:30}],
@@ -839,6 +848,15 @@ const FOODS=[
 ['Carne moída refogada',219,35.9,0,7.3,100,'1 porção','carne moida|moida|carne moida refogada',{colher:30,concha:120}],
 ['Carne de panela',210,28,2,10,100,'1 porção','carne de panela|carne cozida|musculo|acem',{pedaco:80,concha:120}],
 ['Lombo de porco',210,35.7,0,6.4,100,'1 fatia grossa','porco|lombo|carne de porco|bisteca',{bife:100,fatia:60,pedaco:80}],
+['Peru assado',170,29,0,5.5,100,'1 fatia grossa','peru|peru assado|chester|chester assado',{fatia:50,pedaco:100,bife:100}],
+['Tender',210,17,3,14,80,'1 fatia grossa','tender|tender assado',{fatia:40,pedaco:80}],
+['Pernil assado',260,29,0,15.5,100,'1 porção','pernil|pernil assado|leitao|leitoa',{fatia:60,pedaco:100}],
+['Frango assado',215,27,0,11.5,120,'1 coxa ou sobrecoxa','frango assado|coxa|sobrecoxa|coxa de frango',{pedaco:120,coxa:120}],
+['Costela',290,24,0,21,150,'1 porção','costela|costela de boi|costelinha|costela de porco',{pedaco:150}],
+['Bacalhau',140,25,0,4,120,'1 porção','bacalhau|bacalhoada|bacalhau a gomes de sa',{pedaco:120,posta:150}],
+['Salpicão',220,9,8,17,120,'1 porção','salpicao|salpicao de frango',{colher:30,concha:100,prato:120}],
+['Maionese de batata',190,2.5,14,14,120,'1 porção','maionese de batata|salada de maionese|salada de batata|maionese de legumes',{colher:30,concha:100,prato:120}],
+['Arroz à grega',160,3,30,3,125,'1 escumadeira cheia','arroz a grega|arroz natalino|arroz com passas',{colher:25,escumadeira:125,concha:125}],
 ['Linguiça',296,16,1,25,60,'1 gomo','linguica|calabresa|salsicha',{pedaco:60}],
 ['Peixe grelhado',128,26,0,2.7,120,'1 filé','peixe|tilapia|merluza|salmao|file de peixe',{file:120,pedaco:80}],
 ['Atum em lata',117,26,0,1,120,'1 lata','atum',{lata:120,colher:20}],
@@ -1681,7 +1699,7 @@ function kcalCoach(){const g=G(),B=body.filter(b=>b.kg).sort((a,b)=>a.date<b.dat
   return{big:rt,cls:'ok',msg:'No ritmo certo pra ganhar músculo. Mantém as calorias.'}}
 function renderCoach(){try{const c=kcalCoach();$('kcoach').innerHTML=`<div class="big ${c.cls}">${esc(c.big)}</div><p class="mut" style="margin:0">${esc(c.msg)}</p>${c.d?`<button class="hot" id="kapply" style="justify-self:start;margin-top:6px">Aplicar ${c.d>0?'+':'−'}150 kcal</button>`:''}`;
   if(c.d)$('kapply').onclick=async()=>{const g=G();await put('settings','main',{...(settings||{}),kcal:g.kcal+c.d,kadj:today()});toast(`Meta agora: ${nf(g.kcal+c.d)} kcal`)}}catch(e){console.error(e)}}
-const APPV='2026.12.17-40';
+const APPV='2026.12.17-41';
 function renderApp(){$('appv').textContent='Versão '+APPV+(localStorage.getItem(LK+'-devoff')?' · data fingida':'');
   let L=[];try{L=JSON.parse(localStorage.getItem(LK+'-err')||'[]')}catch(e){}$('errsum').textContent=`Erros registrados (${L.length})`;
   $('errlist').textContent=L.length?L.map(x=>x.t.slice(0,16).replace('T',' ')+' · '+x.m).join('\n'):'Nenhum erro. Tudo certo.';
